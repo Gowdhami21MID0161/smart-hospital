@@ -1,0 +1,7 @@
+# Test and tooling dependencies (CI and local development).
+pytest==9.2.0
+ruff==0.17.7
+jsonschema==4.26.0
+Faker==40.69.0
+locust==2.48.0
+pip-audit

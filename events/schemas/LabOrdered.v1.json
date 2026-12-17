@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://citycare.example.test/events/LabOrdered.v1.json",
+  "title": "LabOrdered",
+  "description": "A doctor ordered lab tests.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event_type",
+    "event_version",
+    "occurred_at",
+    "producer",
+    "data"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 8
+    },
+    "event_type": {
+      "const": "LabOrdered"
+    },
+    "event_version": {
+      "const": 1
+    },
+    "occurred_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}"
+    },
+    "producer": {
+      "type": "string",
+      "pattern": "-service$|-agent$|^orchestrator"
+    },
+    "correlation_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "traceparent": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "patient_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^p_[0-9a-f]{10}$",
+      "description": "Pseudonymous HMAC reference: never the patient id or name"
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "encounter_id",
+        "order_id",
+        "patient_id",
+        "tests"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string"
+        },
+        "encounter_id": {
+          "type": "string"
+        },
+        "patient_id": {
+          "type": "string"
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ordering_doctor_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

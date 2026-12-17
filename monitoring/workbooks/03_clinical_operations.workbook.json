@@ -1,0 +1,237 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "name": "header",
+      "content": {
+        "json": "## 3. Clinical Operations\nAudience: Administrator and managers. Synthetic data only; no patient names or clinical text in telemetry."
+      }
+    },
+    {
+      "type": 9,
+      "name": "parameters",
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "id": "2ab7054d-d15d-5f22-b37c-06458520d483",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "label": "Time range",
+            "type": 4,
+            "isRequired": true,
+            "value": {
+              "durationMs": 86400000
+            },
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 900000
+                },
+                {
+                  "durationMs": 3600000
+                },
+                {
+                  "durationMs": 14400000
+                },
+                {
+                  "durationMs": 43200000
+                },
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 259200000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 2592000000
+                }
+              ],
+              "allowCustom": true
+            }
+          },
+          {
+            "id": "b8aefb9c-9699-5b19-b8ee-3f9e3ad5c49d",
+            "version": "KqlParameterItem/1.0",
+            "name": "Service",
+            "label": "Service",
+            "type": 2,
+            "multiSelect": true,
+            "quote": "'",
+            "delimiter": ",",
+            "isRequired": false,
+            "query": "AppRequests | distinct AppRoleName | order by AppRoleName asc",
+            "typeSettings": {
+              "additionalResourceOptions": [
+                "value::all"
+              ],
+              "showDefault": false
+            },
+            "defaultValue": "value::all",
+            "queryType": 0,
+            "resourceType": "microsoft.operationalinsights/workspaces"
+          }
+        ],
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      }
+    },
+    {
+      "type": 3,
+      "name": "panel0",
+      "customWidth": "50",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AppMetrics | where Name == \"sh.appointments.booked\" | summarize booked = sum(Sum) by bin(TimeGenerated, {TimeRange:grain}), channel = tostring(Properties.channel)",
+        "size": 0,
+        "title": "Appointments booked by channel",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "timechart"
+      }
+    },
+    {
+      "type": 3,
+      "name": "panel1",
+      "customWidth": "50",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let booked = AppMetrics | where Name == \"sh.appointments.booked\" | summarize booked = sum(Sum) by department = tostring(Properties.department); let noshow = AppMetrics | where Name == \"sh.appointments.noshow\" | summarize noshow = sum(Sum) by department = tostring(Properties.department); booked | join kind=leftouter noshow on department | extend noshow_pct = round(100.0 * coalesce(noshow, 0.0) / booked, 1) | project department, booked, noshow = coalesce(noshow, 0.0), noshow_pct",
+        "size": 0,
+        "title": "No-show rate by department (%)",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "table"
+      }
+    },
+    {
+      "type": 3,
+      "name": "panel2",
+      "customWidth": "50",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AppMetrics | where Name == \"sh.opd.wait_ms\" | summarize avg_min = round(sum(Sum) / sum(ItemCount) / 60000.0, 1), max_min = round(max(Max) / 60000.0, 1) by department = tostring(Properties.department)",
+        "size": 0,
+        "title": "OPD wait time by department (minutes)",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "barchart"
+      }
+    },
+    {
+      "type": 3,
+      "name": "panel3",
+      "customWidth": "50",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AppMetrics | where Name == \"sh.opd.wait_ms\" | summarize avg_min = sum(Sum) / sum(ItemCount) / 60000.0 by bin(TimeGenerated, {TimeRange:grain}), department = tostring(Properties.department)",
+        "size": 0,
+        "title": "OPD wait trend (avg minutes)",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "timechart"
+      }
+    },
+    {
+      "type": 3,
+      "name": "panel4",
+      "customWidth": "50",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AppMetrics | where Name == \"sh.lab.turnaround_ms\" | summarize avg_min = round(sum(Sum) / sum(ItemCount) / 60000.0, 1) by test_group = tostring(Properties.test_group)",
+        "size": 0,
+        "title": "Lab turnaround (avg minutes) by test group",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "barchart"
+      }
+    },
+    {
+      "type": 3,
+      "name": "panel5",
+      "customWidth": "50",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AppMetrics | where Name == \"sh.lab.critical_alerts\" | summarize n = sum(Sum) by status = tostring(Properties.status)",
+        "size": 0,
+        "title": "Critical lab alerts by status",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "piechart"
+      }
+    },
+    {
+      "type": 3,
+      "name": "panel6",
+      "customWidth": "33",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AppTraces | where AppRoleName == \"lab-service\" and Message == \"lab.critical_acknowledged\" | extend wait_min = todouble(Properties.wait_ms) / 60000.0 | summarize acked = count(), avg_min = round(avg(wait_min), 1), p95_min = round(percentile(wait_min, 95), 1), within_5min_pct = round(100.0 * countif(wait_min <= 5) / count(), 1)",
+        "size": 0,
+        "title": "Critical alert acknowledgement time (minutes)",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "tiles"
+      }
+    },
+    {
+      "type": 3,
+      "name": "panel7",
+      "customWidth": "50",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AppMetrics | where Name == \"sh.beds.occupancy_ratio\" | summarize arg_max(TimeGenerated, Sum) by ward = tostring(Properties.ward) | project ward, occupancy_pct = round(100.0 * Sum, 0)",
+        "size": 0,
+        "title": "Bed occupancy by ward (%)",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "barchart"
+      }
+    },
+    {
+      "type": 3,
+      "name": "panel8",
+      "customWidth": "50",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AppMetrics | where Name in (\"sh.prescriptions.issued\", \"sh.pharmacy.stock_low\") | summarize n = sum(Sum) by bin(TimeGenerated, {TimeRange:grain}), Name",
+        "size": 0,
+        "title": "Prescriptions issued and stock alerts",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "timechart"
+      }
+    },
+    {
+      "type": 3,
+      "name": "panel9",
+      "customWidth": "50",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AppMetrics | where Name == \"sh.invoices.generated\" | summarize n = sum(Sum) by type = tostring(Properties.type)",
+        "size": 0,
+        "title": "Invoices generated by type",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "piechart"
+      }
+    }
+  ],
+  "fallbackResourceIds": [],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

@@ -1,0 +1,180 @@
+# CityCare Smart Hospital - full local stack.
+#   cp .env.example .env && docker compose up --build
+# Web UI and API: http://localhost:8088
+# Metrics, logs, traces and dashboards: add -f docker-compose.observability.yml (Grafana :3002, Kibana :5602)
+name: smarthospital
+
+x-common-env: &common-env
+  EVENT_BUS: local
+  BROKER_URL: http://broker:8000
+  JWT_PUBLIC_KEY_URL: http://identity:8000/.well-known/jwks.json
+  SERVICE_CLIENT_SECRET: ${SERVICE_CLIENT_SECRET:-change-me-local-only}
+  PATIENT_REF_HMAC_KEY: ${PATIENT_REF_HMAC_KEY:-change-me-local-only}
+  APPLICATIONINSIGHTS_CONNECTION_STRING: ${APPLICATIONINSIGHTS_CONNECTION_STRING:-}
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}   # set by docker-compose.observability.yml
+  OTEL_METRIC_EXPORT_INTERVAL: "15000"
+  LOG_LEVEL: INFO
+  MCP_URL: http://mcp:8000
+  A2A_BASE_URL: http://agents:8000/agents
+  ORCHESTRATOR_URL: http://orchestrator:8000
+  IDENTITY_URL: http://identity:8000
+  PATIENT_URL: http://patient:8000
+  DOCTOR_STAFF_URL: http://doctor-staff:8000
+  APPOINTMENT_URL: http://appointment:8000
+  EMR_URL: http://emr:8000
+  LAB_URL: http://lab:8000
+  PHARMACY_URL: http://pharmacy:8000
+  BILLING_URL: http://billing:8000
+  BED_WARD_URL: http://bed-ward:8000
+  NOTIFICATION_URL: http://notification:8000
+
+x-service: &service
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+    broker: { condition: service_started }
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: smarthospital
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local-only}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/compose/init-databases.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smarthospital"]
+      interval: 5s
+      retries: 20
+
+  broker:
+    build: { context: ., dockerfile: broker/Dockerfile }
+    restart: unless-stopped
+    ports: ["8090:8000"]
+
+  identity:
+    <<: *service
+    build: { context: ., dockerfile: services/identity/Dockerfile }
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql+psycopg://smarthospital:${POSTGRES_PASSWORD:-change-me-local-only}@postgres:5432/identity_db
+      SEED_PASSWORD: ${SEED_PASSWORD:-Passw0rd!}
+
+  patient:
+    <<: *service
+    build: { context: ., dockerfile: services/patient/Dockerfile }
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql+psycopg://smarthospital:${POSTGRES_PASSWORD:-change-me-local-only}@postgres:5432/patient_db
+
+  doctor-staff:
+    <<: *service
+    build: { context: ., dockerfile: services/doctor_staff/Dockerfile }
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql+psycopg://smarthospital:${POSTGRES_PASSWORD:-change-me-local-only}@postgres:5432/doctor_staff_db
+
+  appointment:
+    <<: *service
+    build: { context: ., dockerfile: services/appointment/Dockerfile }
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql+psycopg://smarthospital:${POSTGRES_PASSWORD:-change-me-local-only}@postgres:5432/appointment_db
+
+  emr:
+    <<: *service
+    build: { context: ., dockerfile: services/emr/Dockerfile }
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql+psycopg://smarthospital:${POSTGRES_PASSWORD:-change-me-local-only}@postgres:5432/emr_db
+
+  lab:
+    <<: *service
+    build: { context: ., dockerfile: services/lab/Dockerfile }
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql+psycopg://smarthospital:${POSTGRES_PASSWORD:-change-me-local-only}@postgres:5432/lab_db
+
+  pharmacy:
+    <<: *service
+    build: { context: ., dockerfile: services/pharmacy/Dockerfile }
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql+psycopg://smarthospital:${POSTGRES_PASSWORD:-change-me-local-only}@postgres:5432/pharmacy_db
+
+  billing:
+    <<: *service
+    build: { context: ., dockerfile: services/billing/Dockerfile }
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql+psycopg://smarthospital:${POSTGRES_PASSWORD:-change-me-local-only}@postgres:5432/billing_db
+    volumes: [invoices:/data]
+
+  bed-ward:
+    <<: *service
+    build: { context: ., dockerfile: services/bed_ward/Dockerfile }
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql+psycopg://smarthospital:${POSTGRES_PASSWORD:-change-me-local-only}@postgres:5432/bed_ward_db
+
+  notification:
+    <<: *service
+    build: { context: ., dockerfile: services/notification/Dockerfile }
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql+psycopg://smarthospital:${POSTGRES_PASSWORD:-change-me-local-only}@postgres:5432/notification_db
+
+  mcp:
+    <<: *service
+    build: { context: ., dockerfile: agents/Dockerfile }
+    image: smarthospital/agents:local
+    environment:
+      <<: *common-env
+      APP_MODULE: mcp_servers.main:app
+      SERVICE_NAME: mcp-servers
+
+  agents:
+    <<: *service
+    image: smarthospital/agents:local
+    depends_on: [mcp]
+    environment:
+      <<: *common-env
+      APP_MODULE: shagents.service:app
+      AGENT_NAME: all
+      AGENT_PUBLIC_URL: http://agents:8000/agents
+      AOAI_ENDPOINT: ${AOAI_ENDPOINT:-}
+      AOAI_DEPLOYMENT: ${AOAI_DEPLOYMENT:-}
+      AOAI_API_KEY: ${AOAI_API_KEY:-}
+
+  orchestrator:
+    <<: *service
+    image: smarthospital/agents:local
+    depends_on:
+      postgres: { condition: service_healthy }
+      agents: { condition: service_started }
+    environment:
+      <<: *common-env
+      APP_MODULE: orchestrator.main:app
+      SERVICE_NAME: orchestrator-agent
+      DATABASE_URL: postgresql+psycopg://smarthospital:${POSTGRES_PASSWORD:-change-me-local-only}@postgres:5432/orchestrator_db
+
+  gateway:
+    build: { context: ., dockerfile: gateway/Dockerfile }
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    depends_on: [identity, orchestrator]
+    environment:
+      <<: *common-env
+      RATE_LIMIT_PER_SEC: ${RATE_LIMIT_PER_SEC:-30}
+      RATE_LIMIT_BURST: ${RATE_LIMIT_BURST:-120}
+    ports: ["8088:8000"]
+
+volumes:
+  pgdata:
+  invoices:

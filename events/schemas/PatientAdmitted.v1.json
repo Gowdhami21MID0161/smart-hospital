@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://citycare.example.test/events/PatientAdmitted.v1.json",
+  "title": "PatientAdmitted",
+  "description": "Saga step 1: a bed was allocated.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event_type",
+    "event_version",
+    "occurred_at",
+    "producer",
+    "data"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 8
+    },
+    "event_type": {
+      "const": "PatientAdmitted"
+    },
+    "event_version": {
+      "const": 1
+    },
+    "occurred_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}"
+    },
+    "producer": {
+      "type": "string",
+      "pattern": "-service$|-agent$|^orchestrator"
+    },
+    "correlation_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "traceparent": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "patient_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^p_[0-9a-f]{10}$",
+      "description": "Pseudonymous HMAC reference: never the patient id or name"
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "admission_id",
+        "admitted_at",
+        "bed_id",
+        "patient_id",
+        "ward"
+      ],
+      "properties": {
+        "admission_id": {
+          "type": "string"
+        },
+        "bed_id": {
+          "type": "string"
+        },
+        "ward": {
+          "type": "string"
+        },
+        "patient_id": {
+          "type": "string"
+        },
+        "admitted_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

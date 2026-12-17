@@ -1,0 +1,6 @@
+// Own: error taxonomy codes by service (monitoring/error_catalogue.md)
+AppTraces
+| extend code = tostring(Properties.error_code)
+| where isnotempty(code)
+| summarize n = count(), last = max(TimeGenerated) by AppRoleName, code
+| order by n desc

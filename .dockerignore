@@ -1,0 +1,12 @@
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+.localdata
+.venv
+**/.env
+**/*.db
+tests
+docs
+.github
+infra
+monitoring

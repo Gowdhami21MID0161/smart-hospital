@@ -1,0 +1,394 @@
+[
+  {
+    "patient_ref": "SYN-0001",
+    "policy_number": "POL-207622",
+    "insurer": "MockCare Insurance",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0003",
+    "policy_number": "POL-664201",
+    "insurer": "Synthetic Health Co",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0007",
+    "policy_number": "POL-382104",
+    "insurer": "MockCare Insurance",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0009",
+    "policy_number": "POL-167418",
+    "insurer": "Synthetic Health Co",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0010",
+    "policy_number": "POL-226687",
+    "insurer": "MockCare Insurance",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0011",
+    "policy_number": "POL-237590",
+    "insurer": "Synthetic Health Co",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0012",
+    "policy_number": "POL-177000",
+    "insurer": "MockCare Insurance",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0019",
+    "policy_number": "POL-919504",
+    "insurer": "Synthetic Health Co",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0021",
+    "policy_number": "POL-346651",
+    "insurer": "MockCare Insurance",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0022",
+    "policy_number": "POL-808752",
+    "insurer": "MockCare Insurance",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0023",
+    "policy_number": "POL-906512",
+    "insurer": "MockCare Insurance",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0024",
+    "policy_number": "POL-231787",
+    "insurer": "Synthetic Health Co",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0026",
+    "policy_number": "POL-980335",
+    "insurer": "MockCare Insurance",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0027",
+    "policy_number": "POL-633326",
+    "insurer": "MockCare Insurance",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0028",
+    "policy_number": "POL-926937",
+    "insurer": "Synthetic Health Co",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0031",
+    "policy_number": "POL-667452",
+    "insurer": "Synthetic Health Co",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0032",
+    "policy_number": "POL-429957",
+    "insurer": "MockCare Insurance",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0035",
+    "policy_number": "POL-688855",
+    "insurer": "Synthetic Health Co",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0037",
+    "policy_number": "POL-252423",
+    "insurer": "Synthetic Health Co",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0038",
+    "policy_number": "POL-812166",
+    "insurer": "Synthetic Health Co",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0040",
+    "policy_number": "POL-579342",
+    "insurer": "Synthetic Health Co",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0041",
+    "policy_number": "POL-537297",
+    "insurer": "MockCare Insurance",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0042",
+    "policy_number": "POL-602993",
+    "insurer": "Synthetic Health Co",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0043",
+    "policy_number": "POL-867710",
+    "insurer": "Synthetic Health Co",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0047",
+    "policy_number": "POL-260545",
+    "insurer": "MockCare Insurance",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0048",
+    "policy_number": "POL-826643",
+    "insurer": "MockCare Insurance",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0050",
+    "policy_number": "POL-627709",
+    "insurer": "MockCare Insurance",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0051",
+    "policy_number": "POL-480833",
+    "insurer": "MockCare Insurance",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0053",
+    "policy_number": "POL-109984",
+    "insurer": "Synthetic Health Co",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0055",
+    "policy_number": "POL-184454",
+    "insurer": "MockCare Insurance",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0056",
+    "policy_number": "POL-127874",
+    "insurer": "MockCare Insurance",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0057",
+    "policy_number": "POL-437907",
+    "insurer": "Synthetic Health Co",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0058",
+    "policy_number": "POL-117143",
+    "insurer": "Synthetic Health Co",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0060",
+    "policy_number": "POL-106051",
+    "insurer": "MockCare Insurance",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0061",
+    "policy_number": "POL-137301",
+    "insurer": "Synthetic Health Co",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0062",
+    "policy_number": "POL-371939",
+    "insurer": "MockCare Insurance",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0063",
+    "policy_number": "POL-562561",
+    "insurer": "MockCare Insurance",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0067",
+    "policy_number": "POL-266868",
+    "insurer": "Synthetic Health Co",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0071",
+    "policy_number": "POL-669302",
+    "insurer": "Synthetic Health Co",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0072",
+    "policy_number": "POL-493376",
+    "insurer": "Synthetic Health Co",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0074",
+    "policy_number": "POL-879188",
+    "insurer": "MockCare Insurance",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0077",
+    "policy_number": "POL-190801",
+    "insurer": "Synthetic Health Co",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0079",
+    "policy_number": "POL-360123",
+    "insurer": "Synthetic Health Co",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0081",
+    "policy_number": "POL-682503",
+    "insurer": "Synthetic Health Co",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0082",
+    "policy_number": "POL-307710",
+    "insurer": "Synthetic Health Co",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0084",
+    "policy_number": "POL-533434",
+    "insurer": "Synthetic Health Co",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0085",
+    "policy_number": "POL-181690",
+    "insurer": "MockCare Insurance",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0089",
+    "policy_number": "POL-876329",
+    "insurer": "Synthetic Health Co",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0090",
+    "policy_number": "POL-705033",
+    "insurer": "MockCare Insurance",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0091",
+    "policy_number": "POL-922056",
+    "insurer": "MockCare Insurance",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0093",
+    "policy_number": "POL-576350",
+    "insurer": "Synthetic Health Co",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0094",
+    "policy_number": "POL-556142",
+    "insurer": "MockCare Insurance",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0095",
+    "policy_number": "POL-745453",
+    "insurer": "MockCare Insurance",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0096",
+    "policy_number": "POL-936351",
+    "insurer": "Synthetic Health Co",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0098",
+    "policy_number": "POL-140263",
+    "insurer": "Synthetic Health Co",
+    "plan": "IPD-2L",
+    "valid_until": "2027-03-31"
+  },
+  {
+    "patient_ref": "SYN-0099",
+    "policy_number": "POL-990600",
+    "insurer": "Synthetic Health Co",
+    "plan": "OPD-10K",
+    "valid_until": "2027-03-31"
+  }
+]

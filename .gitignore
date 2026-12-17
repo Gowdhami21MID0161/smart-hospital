@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.localdata/
+*.db
+.env
+.azure-secrets.json
+reports/load*
+.ruff_cache/
+*.egg-info/
+node_modules/

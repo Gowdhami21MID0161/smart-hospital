@@ -1,0 +1,5 @@
+// Own: slowest endpoints in the last hour with their slowest trace id
+AppRequests
+| where TimeGenerated > ago(1h)
+| summarize p95_ms = percentile(DurationMs, 95), slowest = arg_max(DurationMs, OperationId) by AppRoleName, Name
+| top 10 by p95_ms desc

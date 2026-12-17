@@ -1,0 +1,5 @@
+// Own: notifications that failed or are retrying, by template and channel
+AppMetrics
+| where Name == 'sh.notifications.sent'
+| summarize n = sum(Sum) by template = tostring(Properties.template), status = tostring(Properties.status)
+| where status != 'sent'

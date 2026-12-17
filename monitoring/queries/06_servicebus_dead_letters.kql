@@ -1,0 +1,4 @@
+// Service Bus dead-letter messages (reference 6, platform metric)
+AzureMetrics
+| where ResourceProvider == 'MICROSOFT.SERVICEBUS' and MetricName == 'DeadletteredMessages'
+| summarize max_dead = max(Maximum) by bin(TimeGenerated, 5m), Resource

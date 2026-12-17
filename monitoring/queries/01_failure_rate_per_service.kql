@@ -1,0 +1,6 @@
+// Failure rate per service (reference 1)
+AppRequests
+| where TimeGenerated > ago(24h)
+| summarize total = count(), failed = countif(Success == false) by bin(TimeGenerated, 15m), AppRoleName
+| extend failure_rate = todouble(failed) / total
+| render timechart

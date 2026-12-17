@@ -1,0 +1,6 @@
+// Own: admission-to-invoice saga progress per admission (pseudonymous patient_ref only)
+AppTraces
+| where Message == 'event.consumed' and tostring(Properties.event_type) in ('PatientAdmitted', 'PatientDischarged', 'InvoiceGenerated', 'AdmissionCancelled')
+| summarize stages = make_set(tostring(Properties.event_type)), last = max(TimeGenerated) by patient_ref = tostring(Properties.patient_ref)
+| extend complete = set_has_element(stages, 'InvoiceGenerated')
+| order by last desc

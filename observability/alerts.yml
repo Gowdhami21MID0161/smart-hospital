@@ -1,0 +1,82 @@
+# Prometheus alert rules for the local stack (Prometheus -> Alerts, and Grafana -> Alerting -> Alert rules).
+# They mirror the Azure Monitor alerts (infra/bicep/modules/monitoring.bicep, PDF section 7.7);
+# each one names its runbook section in monitoring/runbook.md.
+groups:
+  - name: smarthospital-platform
+    rules:
+      - alert: ServiceDown
+        expr: |
+          count(count by (job) ({__name__=~"http_server_duration_milliseconds_count|http_server_request_duration_seconds_count"})) < 14
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "Fewer than 14 services are reporting telemetry ({{ $value }})"
+          runbook: monitoring/runbook.md#service-down-or-high-failure-rate
+      - alert: HighFailureRate
+        expr: |
+          sum by (job) (rate(http_server_duration_milliseconds_count{http_status_code=~"5.."}[5m]))
+            / sum by (job) (rate(http_server_duration_milliseconds_count[5m])) * 100 > 5
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.job }}: {{ $value | printf \"%.1f\" }} % of requests fail (5xx)"
+          runbook: monitoring/runbook.md#service-down-or-high-failure-rate
+      - alert: BookingLatencyHigh
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_server_duration_milliseconds_bucket{job="appointment-service",http_method="POST",http_target="/v1/appointments"}[10m]))) > 800
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Booking p95 is {{ $value | printf \"%.0f\" }} ms (SLO 800 ms)"
+          runbook: monitoring/runbook.md#booking-latency
+      - alert: ContainerInstability
+        expr: sum by (container_label_com_docker_compose_service) (changes(container_start_time_seconds{container_label_com_docker_compose_service!=""}[15m])) > 3
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.container_label_com_docker_compose_service }} restarted {{ $value }} times in 15 min"
+          runbook: monitoring/runbook.md#container-instability
+
+  - name: smarthospital-workflows
+    rules:
+      - alert: EventBacklog
+        expr: sum by (service) (sh_events_outbox_pending) > 100
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.service }} has {{ $value }} unpublished outbox events"
+          runbook: monitoring/runbook.md#event-backlog
+      - alert: EventLatencyHigh
+        expr: |
+          histogram_quantile(0.95, sum by (event_type, le) (rate(sh_events_latency_ms_milliseconds_bucket{event_type=~"Lab.*|Critical.*|PrescriptionIssued"}[10m]))) > 120000
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.event_type }} takes {{ $value | humanizeDuration }} from publish to handled"
+          runbook: monitoring/runbook.md#event-backlog
+      - alert: CriticalLabAlertLate
+        expr: increase(sh_lab_critical_alerts_total{status="late"}[5m]) > 0
+        labels: { severity: critical }
+        annotations:
+          summary: "A critical lab value was not acknowledged within 1 minute"
+          runbook: monitoring/runbook.md#critical-lab-alert-late
+
+  - name: smarthospital-security-and-agents
+    rules:
+      - alert: SuspiciousAccess
+        expr: sum by (job, reason) (increase(sh_auth_failures_total[5m])) > 10
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $value }} auth failures ({{ $labels.reason }}) at {{ $labels.job }} in 5 min"
+          runbook: monitoring/runbook.md#suspicious-access
+      - alert: GuardrailSpike
+        expr: sum(increase(sh_agent_guardrail_blocks_total[15m])) > 10
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $value }} agent guardrail blocks in 15 min"
+          runbook: monitoring/runbook.md#guardrail-spike
+      - alert: AgentFailures
+        expr: sum by (agent) (increase(sh_agent_runs_total{status=~"error|failed"}[15m])) > 3
+        labels: { severity: warning }
+        annotations:
+          summary: "Agent {{ $labels.agent }} failed {{ $value }} times in 15 min"
+          runbook: monitoring/runbook.md#llm-throttling

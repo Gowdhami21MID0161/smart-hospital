@@ -1,0 +1,7 @@
+// Own: privacy probe (test T9). Must return no rows. Replace with synthetic names from data/.
+let probes = dynamic(['Asha', 'Verma', 'Ravi', 'Iyer', '+91-90000', '@example.test']);
+union AppTraces, AppRequests, AppDependencies, AppExceptions
+| where TimeGenerated > ago(7d)
+| extend blob = strcat(tostring(Properties), ' ', Message, ' ', Name, ' ', Url)
+| where blob has_any (probes)
+| take 20

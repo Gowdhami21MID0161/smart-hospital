@@ -1,0 +1,37 @@
+<!-- API Management policy in front of the CityCare gateway (all operations).
+     Defence in depth: the gateway and every service also validate the JWT. -->
+<policies>
+  <inbound>
+    <base />
+    <cors allow-credentials="false">
+      <allowed-origins><origin>*</origin></allowed-origins>
+      <allowed-methods><method>GET</method><method>POST</method><method>PUT</method></allowed-methods>
+      <allowed-headers><header>authorization</header><header>content-type</header><header>x-correlation-id</header></allowed-headers>
+    </cors>
+    <!-- per-client rate limit (Consumption tier supports rate-limit-by-key) -->
+    <rate-limit-by-key calls="300" renewal-period="60" counter-key="@(context.Request.IpAddress)" />
+    <!-- reject oversized payloads early -->
+    <choose>
+      <when condition="@(context.Request.Headers.GetValueOrDefault(&quot;Content-Length&quot;, &quot;0&quot;).AsInteger() &gt; 1048576)">
+        <return-response><set-status code="413" reason="Payload Too Large" /></return-response>
+      </when>
+    </choose>
+    <!-- correlation id: keep the caller's or create one -->
+    <set-header name="x-correlation-id" exists-action="skip">
+      <value>@("c-" + Guid.NewGuid().ToString("N").Substring(0, 12))</value>
+    </set-header>
+    <!-- internal-only routes are never exposed through APIM -->
+    <choose>
+      <when condition="@(context.Request.Url.Path.Contains(&quot;service-token&quot;) || context.Request.Url.Path.EndsWith(&quot;/contact&quot;))">
+        <return-response><set-status code="404" reason="Not Found" /></return-response>
+      </when>
+    </choose>
+  </inbound>
+  <backend><base /></backend>
+  <outbound>
+    <base />
+    <set-header name="x-powered-by" exists-action="delete" />
+    <set-header name="strict-transport-security" exists-action="override"><value>max-age=31536000</value></set-header>
+  </outbound>
+  <on-error><base /></on-error>
+</policies>

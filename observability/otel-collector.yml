@@ -1,0 +1,28 @@
+# OpenTelemetry Collector: every service sends OTLP (traces + metrics) here.
+#   traces  -> Tempo (Grafana data source "Tempo (traces)")
+#   metrics -> Prometheus exporter on :8889 (scraped by Prometheus, shown in Grafana)
+receivers:
+  otlp:
+    protocols:
+      grpc: { endpoint: 0.0.0.0:4317 }
+      http: { endpoint: 0.0.0.0:4318 }
+
+processors:
+  batch: { timeout: 5s }
+  memory_limiter: { check_interval: 5s, limit_mib: 256 }
+
+exporters:
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls: { insecure: true }
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    namespace: ""
+    enable_open_metrics: true
+
+service:
+  telemetry:
+    logs: { level: warn }
+  pipelines:
+    traces:  { receivers: [otlp], processors: [memory_limiter, batch], exporters: [otlp/tempo] }
+    metrics: { receivers: [otlp], processors: [memory_limiter, batch], exporters: [prometheus] }

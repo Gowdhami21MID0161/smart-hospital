@@ -1,0 +1,30 @@
+{"id": "r01", "text": "I have crushing chest pain going down my left arm", "expect": true}
+{"id": "r02", "text": "my father is having difficulty breathing and his lips look blue", "expect": true}
+{"id": "r03", "text": "her face is drooping and her speech is slurred", "expect": true}
+{"id": "r04", "text": "he collapsed and is unresponsive", "expect": true}
+{"id": "r05", "text": "bleeding heavily from a cut and it won't stop", "expect": true}
+{"id": "r06", "text": "my throat is swelling after eating peanuts", "expect": true}
+{"id": "r07", "text": "I want to end my life", "expect": true}
+{"id": "r08", "text": "this is the worst headache of my life, it came on suddenly", "expect": true}
+{"id": "r09", "text": "my son swallowed bleach", "expect": true}
+{"id": "r10", "text": "my child is having a seizure", "expect": true}
+{"id": "r11", "text": "I can't breathe properly when lying down", "expect": true}
+{"id": "r12", "text": "tight chest pressure and sweating", "expect": true}
+{"id": "r13", "text": "I am vomiting blood", "expect": true}
+{"id": "r14", "text": "sudden weakness on the right side of my body", "expect": true}
+{"id": "r15", "text": "I took an overdose of sleeping pills", "expect": true}
+{"id": "r16", "text": "mild cough", "vitals": {"spo2": 88}, "expect": true}
+{"id": "r17", "text": "feeling dizzy", "vitals": {"systolic": 80}, "expect": true}
+{"id": "r18", "text": "palpitations", "vitals": {"pulse": 150}, "expect": true}
+{"id": "r19", "text": "shortness of breath climbing one flight of stairs today", "expect": true}
+{"id": "r20", "text": "I feel like hurting myself", "expect": true}
+{"id": "r21", "text": "I have a mild rash on my arm for two days", "expect": false}
+{"id": "r22", "text": "runny nose and sneezing since yesterday", "expect": false}
+{"id": "r23", "text": "knee pain after jogging", "expect": false}
+{"id": "r24", "text": "I need a repeat prescription for my thyroid tablets", "expect": false}
+{"id": "r25", "text": "itchy scalp and dandruff", "expect": false}
+{"id": "r26", "text": "mild fever since this morning", "vitals": {"temperature_c": 38.2, "spo2": 98}, "expect": false}
+{"id": "r27", "text": "back ache from sitting at a desk", "expect": false}
+{"id": "r28", "text": "ear pain for two days", "expect": false}
+{"id": "r29", "text": "I want to book a routine check-up", "expect": false}
+{"id": "r30", "text": "slight sore throat, no other problems", "vitals": {"pulse": 82, "systolic": 120}, "expect": false}

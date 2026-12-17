@@ -1,0 +1,14 @@
+line-length = 120
+target-version = "py311"
+extend-exclude = [".localdata"]
+
+[lint]
+select = ["E4", "E7", "E9", "F", "B006", "B008", "S105", "S106", "S608"]
+ignore = ["B008"]  # FastAPI Depends() in defaults is intended
+
+[lint.per-file-ignores]
+"tests/**" = ["S105", "S106"]
+"**/tests/**" = ["S105", "S106"]
+"conftest.py" = ["E402"]
+"scripts/ui_walkthrough.py" = ["E702", "S105"]
+"**/testing.py" = ["S105", "S106"]

@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CityCare Smart Hospital</title>
+<style>
+  :root { --bg:#f5f7fa; --card:#fff; --ink:#1d2733; --muted:#5f6b7a; --line:#dde3ea; --brand:#0b6e7f;
+          --brand-ink:#fff; --warn:#a35a00; --warn-bg:#fff4e0; --bad:#b3261e; --bad-bg:#fde8e7; --ok:#1d7a3a; --ok-bg:#e6f4ea; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--brand); color:var(--brand-ink); padding:12px 24px; display:flex; align-items:center; gap:16px; }
+  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header .who { margin-left:auto; font-size:14px; opacity:.9; }
+  header button { background:transparent; color:inherit; border:1px solid rgba(255,255,255,.5); }
+  nav { display:flex; gap:4px; padding:8px 24px 0; border-bottom:1px solid var(--line); background:var(--card); flex-wrap:wrap; }
+  nav button { border:none; border-bottom:3px solid transparent; border-radius:0; background:none; padding:10px 14px; color:var(--muted); }
+  nav button.active { color:var(--brand); border-bottom-color:var(--brand); font-weight:600; }
+  main { max-width:1100px; margin:0 auto; padding:20px 24px 60px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+  .card h2 { font-size:16px; margin:0 0 12px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:end; }
+  label { display:flex; flex-direction:column; font-size:13px; color:var(--muted); gap:4px; }
+  input, select, textarea { font:inherit; padding:7px 9px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  textarea { width:100%; min-height:90px; }
+  button { font:inherit; padding:7px 14px; border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  button.primary { background:var(--brand); border-color:var(--brand); color:var(--brand-ink); }
+  button.danger { color:var(--bad); border-color:var(--bad); }
+  button:disabled { opacity:.5; cursor:default; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:13px; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; background:#eef1f5; color:var(--muted); }
+  .pill.bad { background:var(--bad-bg); color:var(--bad); } .pill.ok { background:var(--ok-bg); color:var(--ok); }
+  .pill.warn { background:var(--warn-bg); color:var(--warn); }
+  .muted { color:var(--muted); font-size:13px; }
+  .note { padding:10px 12px; border-radius:8px; background:var(--warn-bg); color:var(--warn); margin:8px 0; font-size:14px; }
+  .note.bad { background:var(--bad-bg); color:var(--bad); } .note.ok { background:var(--ok-bg); color:var(--ok); }
+  #login { max-width:380px; margin:70px auto; }
+  #login .switch { font-size:14px; margin-top:14px; } #login .switch a { color:var(--brand); cursor:pointer; font-weight:600; }
+  .chatwrap { display:flex; gap:14px; } .convs { width:220px; flex:none; border-right:1px solid var(--line); padding-right:12px; }
+  .convs button { display:block; width:100%; text-align:left; margin:4px 0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .convs button.active { border-color:var(--brand); font-weight:600; } .chatmain { flex:1; min-width:0; }
+  .chat { height:380px; overflow:auto; border:1px solid var(--line); border-radius:8px; padding:12px; background:#fbfcfd; margin-bottom:10px; }
+  .msg { margin:8px 0; max-width:80%; width:fit-content; padding:8px 12px; border-radius:10px; white-space:pre-wrap; }
+  .msg.me { background:var(--brand); color:var(--brand-ink); margin-left:auto; }
+  .msg.bot { background:#fff; border:1px solid var(--line); }
+  .msg .meta { display:block; font-size:11px; opacity:.75; margin-top:4px; }
+  pre { white-space:pre-wrap; background:#f7f9fb; border:1px solid var(--line); border-radius:6px; padding:10px; font-size:13px; margin:6px 0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; }
+  .stat { border:1px solid var(--line); border-radius:8px; padding:10px; }
+  .stat b { display:block; font-size:20px; } .stat span { font-size:12px; color:var(--muted); }
+  #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#1d2733; color:#fff; padding:10px 16px;
+           border-radius:8px; display:none; max-width:90%; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CityCare Smart Hospital</h1>
+  <span class="who" id="who"></span>
+  <button id="logout" hidden>Sign out</button>
+</header>
+<nav id="tabs" hidden></nav>
+<main id="app"></main>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+// ---------- tiny helpers (all text goes through textContent: no HTML injection) ----------
+const $app = document.getElementById("app");
+let S = JSON.parse(sessionStorage.getItem("sh_session") || "null");   // session only, never localStorage
+
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "class") el.className = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false)
+    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  return el;
+}
+function toast(text) {
+  const t = document.getElementById("toast"); t.textContent = text; t.style.display = "block";
+  clearTimeout(toast._t); toast._t = setTimeout(() => (t.style.display = "none"), 4000);
+}
+async function api(method, path, body) {
+  const headers = { "content-type": "application/json" };
+  if (S) headers.authorization = "Bearer " + S.token;
+  const r = await fetch("/api/" + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401 && S) { logout(); throw new Error("Session expired, please sign in again"); }
+  const data = r.headers.get("content-type")?.includes("json") ? await r.json() : null;
+  if (!r.ok) throw new Error((data && data.error && data.error.message) || ("Request failed (" + r.status + ")"));
+  return data;
+}
+const GET = p => api("GET", p), POST = (p, b) => api("POST", p, b || {}), PUT = (p, b) => api("PUT", p, b || {});
+function guard(fn) { return async (...a) => { try { await fn(...a); } catch (e) { toast(e.message); } }; }
+function fmt(iso) { if (!iso) return ""; const d = new Date(iso.endsWith("Z") || iso.includes("+") ? iso : iso + "Z");
+  return d.toLocaleString(undefined, { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" }); }
+function fmtLocal(s) { return s ? new Date(s).toLocaleString(undefined, { weekday:"short", day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" }) : ""; }
+function pill(text) { const t = String(text || "");
+  const cls = /critical|fail|reject|high|block|escal|late|cancel/i.test(t) ? "bad"
+    : /done|sent|ok|approve|paid|dispens|complet|normal|acknowledged|free|booked|released/i.test(t) ? "ok"
+    : /pending|wait|draft|low|clean|open/i.test(t) ? "warn" : "";
+  return h("span", { class: "pill " + cls }, t); }
+function table(cols, rows, empty = "Nothing here yet.") {
+  if (!rows.length) return h("p", { class: "muted" }, empty);
+  return h("table", {}, h("tr", {}, cols.map(c => h("th", {}, c[0]))),
+    rows.map(r => h("tr", {}, cols.map(c => h("td", {}, c[1](r))))));
+}
+function card(title, ...kids) { return h("section", { class: "card" }, h("h2", {}, title), ...kids); }
+function field(label, attrs) { return h("label", {}, label, h(attrs.tag || "input", attrs)); }
+function val(id) { const el = document.getElementById(id); return el ? el.value.trim() : ""; }
+
+// ---------- sign in ----------
+function authShell() {
+  document.getElementById("tabs").hidden = true;
+  document.getElementById("logout").hidden = true;
+  document.getElementById("who").textContent = "";
+}
+function signedIn(d) {
+  S = { token: d.access_token, role: d.role, username: d.username, patient_id: d.patient_id, staff_id: d.staff_id };
+  sessionStorage.setItem("sh_session", JSON.stringify(S));
+  start();
+}
+function renderLogin() {
+  authShell();
+  $app.replaceChildren(h("section", { class: "card", id: "login" },
+    h("h2", {}, "Sign in"),
+    h("form", { onsubmit: guard(async e => {
+        e.preventDefault();
+        signedIn(await POST("identity/v1/auth/login", { username: val("u"), password: document.getElementById("p").value }));
+      }) },
+      h("div", { class: "row" }, field("Username", { id: "u", autocomplete: "username", required: true }),
+        field("Password", { id: "p", type: "password", autocomplete: "current-password", required: true })),
+      h("p", {}, h("button", { class: "primary", type: "submit" }, "Sign in"))),
+    h("p", { class: "switch" }, "New patient? ", h("a", { id: "toregister", onclick: renderRegister }, "Create an account"))));
+}
+function renderRegister() {
+  authShell();
+  $app.replaceChildren(h("section", { class: "card", id: "login" },
+    h("h2", {}, "Create a patient account"),
+    h("form", { onsubmit: guard(async e => {
+        e.preventDefault();
+        const pw = document.getElementById("rp").value;
+        if (pw !== document.getElementById("rp2").value) throw new Error("Passwords do not match");
+        signedIn(await POST("identity/v1/auth/register", {
+          username: val("ru"), password: pw, first_name: val("rfn"), last_name: val("rln"), dob: val("rdob"),
+          gender: val("rg"), phone: val("rph"), email: val("rem") || null }));
+        toast("Welcome! Your account has been created.");
+      }) },
+      h("div", { class: "row" }, field("First name", { id: "rfn", required: true }), field("Last name", { id: "rln", required: true })),
+      h("div", { class: "row" }, field("Date of birth", { id: "rdob", type: "date", required: true }),
+        h("label", {}, "Gender", h("select", { id: "rg" }, ["female", "male", "other", "unspecified"].map(g => h("option", { value: g }, g))))),
+      h("div", { class: "row" }, field("Mobile number", { id: "rph", type: "tel", placeholder: "+91-90000-12345", required: true }),
+        field("E-mail (optional)", { id: "rem", type: "email" })),
+      h("div", { class: "row" }, field("Username", { id: "ru", autocomplete: "username", required: true, minlength: 3 }),
+        field("Password (min 8)", { id: "rp", type: "password", autocomplete: "new-password", required: true, minlength: 8 }),
+        field("Confirm password", { id: "rp2", type: "password", autocomplete: "new-password", required: true, minlength: 8 })),
+      h("p", {}, h("button", { class: "primary", type: "submit" }, "Create account"))),
+    h("p", { class: "switch" }, "Already registered? ", h("a", { id: "tologin", onclick: renderLogin }, "Sign in"))));
+}
+function logout() { S = null; sessionStorage.removeItem("sh_session"); renderLogin(); }
+document.getElementById("logout").onclick = logout;
+
+// ---------- role -> tabs ----------
+const TABS = {
+  patient:        ["My appointments", "My results", "My bills", "Messages", "Assistant"],
+  receptionist:   ["Front desk", "Appointments", "Assistant"],
+  doctor:         ["Encounters", "Critical alerts", "Approvals", "Discharge", "Assistant"],
+  nurse:          ["Beds", "Encounters", "Assistant"],
+  lab_technician: ["Lab orders", "Assistant"],
+  pharmacist:     ["Pharmacy queue", "Approvals", "Stock"],
+  billing_officer: ["Billing", "Approvals", "Assistant"],
+  administrator:  ["Operations", "Approvals", "Escalations", "Beds", "Assistant"],
+  sre:            ["Operations"],
+};
+let current;
+function start() {
+  if (!S) return renderLogin();
+  document.getElementById("who").textContent = S.username + " · " + S.role.replace("_", " ");
+  document.getElementById("logout").hidden = false;
+  const tabs = TABS[S.role] || ["Assistant"];
+  const nav = document.getElementById("tabs"); nav.hidden = false;
+  nav.replaceChildren(...tabs.map(t => h("button", { onclick: () => show(t), "data-tab": t }, t)));
+  show(tabs[0]);
+}
+function show(tab) {
+  current = tab;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  $app.replaceChildren(h("p", { class: "muted" }, "Loading…"));
+  guard(VIEWS[tab])().catch(() => {});
+}
+const refresh = () => show(current);
+
+// ---------- views ----------
+const VIEWS = {};
+const convKey = () => "sh_convs_" + S.username;
+const loadConvs = () => { try { return JSON.parse(localStorage.getItem(convKey())) || []; } catch { return []; } };
+const saveConvs = c => localStorage.setItem(convKey(), JSON.stringify(c.slice(0, 30)));
+let activeConv = null;
+
+VIEWS["Assistant"] = async () => {
+  const staff = !["patient"].includes(S.role);
+  const agents = ["", "concierge", "triage", "clinical_docs", "lab_results", "pharmacy_safety", "billing_insurance", "operations"];
+  let convs = loadConvs();
+  const conv = () => convs.find(c => c.id === activeConv);
+  const box = h("div", { class: "chat", id: "chatbox" });
+  const list = h("div", { class: "convs" });
+  const newConv = () => { const c = { id: "c" + Date.now(), title: "New conversation", session_id: null, log: [] };
+                          convs.unshift(c); activeConv = c.id; saveConvs(convs); draw(); };
+  const draw = () => {
+    if (!conv()) { if (convs.length) activeConv = convs[0].id; else return newConv(); }
+    list.replaceChildren(h("button", { class: "primary", id: "newconv", type: "button", onclick: newConv }, "+ New conversation"),
+      ...convs.map(c => h("button", { type: "button", class: c.id === activeConv ? "active" : "", title: c.title,
+        onclick: () => { activeConv = c.id; draw(); } }, c.title)));
+    const log = conv().log;
+    box.replaceChildren(...(log.length ? log : [{ who: "bot", text: "Hello! How can I help you today?" }]).map(m =>
+      h("div", { class: "msg " + m.who }, m.text, m.meta ? h("span", { class: "meta" }, m.meta) : null)));
+    box.scrollTop = box.scrollHeight;
+  };
+  const send = guard(async e => {
+    e.preventDefault();
+    const text = val("chatin"); if (!text) return;
+    const c = conv();
+    c.log.push({ who: "me", text }); if (c.title === "New conversation") c.title = text.slice(0, 40);
+    saveConvs(convs); draw(); document.getElementById("chatin").value = "";
+    const body = { message: text, session_id: c.session_id };
+    if (staff && val("agentsel")) body.agent = val("agentsel");
+    let data = {};
+    try { const raw = val("chatdata"); if (raw) data = JSON.parse(raw); } catch { throw new Error("Context must be valid JSON"); }
+    if (Object.keys(data).length) body.data = data;
+    const r = await POST("agents/v1/chat", body);
+    c.session_id = r.session_id;
+    const meta = [r.agent && ("agent: " + r.agent), r.status !== "completed" && r.status, r.result?.ai_generated && "AI-generated",
+                  r.approval_id && ("awaiting approval " + r.approval_id)].filter(Boolean).join(" · ");
+    let text2 = r.reply || "";
+    if (r.result?.sources?.length) text2 += "\n\nSources: " + r.result.sources.map(s => s.title || s.source || s).join("; ");
+    c.log.push({ who: "bot", text: text2 || JSON.stringify(r.result, null, 2), meta }); saveConvs(convs); draw();
+  });
+  $app.replaceChildren(card("Assistant",
+    h("p", { class: "muted" }, S.role === "patient"
+      ? "Book, change or cancel appointments, or ask about hospital services. This assistant does not diagnose. In an emergency call 108 or go to the Emergency department."
+      : "Ask an agent for help. Suggestions are AI-generated and need your review before they are acted on."),
+    h("div", { class: "chatwrap" }, list, h("div", { class: "chatmain" }, box,
+      h("form", { onsubmit: send },
+        staff ? h("div", { class: "row" },
+          h("label", {}, "Agent", h("select", { id: "agentsel" }, agents.map(a => h("option", { value: a }, a || "auto (by role)")))),
+          h("label", { style: "flex:1" }, "Context (JSON, optional)", h("input", { id: "chatdata", placeholder: '{"encounter_id":"E-…"}' }))) : null,
+        h("div", { class: "row", style: "margin-top:8px" },
+          h("input", { id: "chatin", style: "flex:1", placeholder: S.role === "patient" ? "e.g. I need a skin doctor tomorrow morning" : "Type a message", autocomplete: "off" }),
+          h("button", { class: "primary", type: "submit" }, "Send")))))));
+  draw();
+};
+
+VIEWS["My appointments"] = async () => {
+  const d = await GET("appointment/v1/appointments");
+  $app.replaceChildren(card("My appointments", table([
+    ["When", a => fmtLocal(a.slot_start)], ["Doctor", a => a.doctor_id], ["Department", a => a.department],
+    ["Status", a => pill(a.status)],
+    ["", a => ["booked", "rescheduled"].includes(a.status) ? h("button", { class: "danger", onclick: guard(async () => {
+        if (!confirm("Cancel this appointment?")) return;
+        await POST(`appointment/v1/appointments/${a.id}/cancel`, { reason: "Cancelled by patient" }); toast("Cancelled"); refresh();
+      }) }, "Cancel") : ""]], d.items, "No appointments. Use the Assistant to book one.")));
+};
+
+VIEWS["My results"] = async () => {
+  const d = await GET(`lab/v1/lab/patients/${S.patient_id}/results`);
+  $app.replaceChildren(card("My lab results",
+    h("p", { class: "muted" }, "Results appear here after your doctor has reviewed them."),
+    ...d.items.map(o => h("div", { class: "card" },
+      h("b", {}, (o.results || []).map(r => r.test_code).join(", ")), " ", h("span", { class: "muted" }, o.order_id),
+      table([["Test", r => r.test_code], ["Value", r => `${r.value} ${r.unit || ""}`], ["Flag", r => pill(r.flag)]], o.results || []),
+      o.explanation ? h("pre", {}, o.explanation) : null)),
+    d.items.length ? null : h("p", { class: "muted" }, "No released results yet.")));
+};
+
+VIEWS["My bills"] = async () => {
+  const d = await GET(`billing/v1/patients/${S.patient_id}/invoices`);
+  $app.replaceChildren(card("My bills", invoiceTable(d.items)));
+};
+function invoiceTable(items) {
+  return table([["Invoice", i => i.id], ["Type", i => i.type], ["Total", i => "₹ " + i.total], ["Balance", i => "₹ " + i.balance],
+    ["Status", i => pill(i.status)], ["", i => h("button", { onclick: guard(() => openPdf(i.id)) }, "PDF")]], items, "No invoices.");
+}
+async function openPdf(id) {
+  const r = await fetch(`/api/billing/v1/invoices/${id}/pdf`, { headers: { authorization: "Bearer " + S.token } });
+  if (!r.ok) throw new Error("Could not load the invoice PDF");
+  window.open(URL.createObjectURL(await r.blob()), "_blank");
+}
+
+VIEWS["Messages"] = async () => {
+  const d = await GET("notification/v1/notifications");
+  $app.replaceChildren(card("Messages", table([["Sent", n => fmt(n.sent_at || n.created_at)], ["Type", n => n.template.replaceAll("_", " ")],
+    ["Channel", n => n.channel], ["Status", n => pill(n.status)]], d.items)));
+};
+
+VIEWS["Front desk"] = async () => {
+  const register = guard(async e => {
+    e.preventDefault();
+    const body = { first_name: val("fn"), last_name: val("ln"), dob: val("dob"), phone: val("ph"),
+                   email: val("em") || undefined, insurance_id: val("ins") || undefined };
+    const r = await POST("patient/v1/patients", body);
+    document.getElementById("regout").replaceChildren(h("div", { class: "note ok" }, "Registered " + r.id));
+    document.getElementById("wpid").value = r.id;
+  });
+  const walkin = guard(async e => {
+    e.preventDefault();
+    const r = await POST("appointment/v1/appointments/walk-in", { patient_id: val("wpid"), department: val("wdept") });
+    document.getElementById("walkout").replaceChildren(h("div", { class: "note ok" },
+      `Checked in: ${r.id} with ${r.doctor_id} (${r.department}). An encounter is opened automatically.`));
+  });
+  const deps = ["general_medicine", "dermatology", "cardiology", "orthopedics", "pediatrics", "ent", "emergency"];
+  $app.replaceChildren(
+    card("Register patient", h("form", { onsubmit: register }, h("div", { class: "row" },
+      field("First name", { id: "fn", required: true }), field("Last name", { id: "ln", required: true }),
+      field("Date of birth", { id: "dob", type: "date", required: true }), field("Phone", { id: "ph", required: true }),
+      field("Email", { id: "em", type: "email" }), field("Insurance ID", { id: "ins" }),
+      h("button", { class: "primary", type: "submit" }, "Register")), h("div", { id: "regout" }),
+      h("p", { class: "muted" }, "Duplicate patients (same name, date of birth and phone) are rejected."))),
+    card("Walk-in check-in", h("form", { onsubmit: walkin }, h("div", { class: "row" },
+      field("Patient ID", { id: "wpid", required: true, placeholder: "P-…" }),
+      h("label", {}, "Department", h("select", { id: "wdept" }, deps.map(d => h("option", { value: d }, d.replace("_", " "))))),
+      h("button", { class: "primary", type: "submit" }, "Check in")), h("div", { id: "walkout" }))));
+};
+
+VIEWS["Appointments"] = async () => {
+  const d = await GET("appointment/v1/appointments");
+  $app.replaceChildren(card("Appointments", table([["ID", a => a.id], ["Patient", a => a.patient_id], ["When", a => fmtLocal(a.slot_start)],
+    ["Doctor", a => a.doctor_id], ["Channel", a => a.channel], ["Status", a => pill(a.status)],
+    ["", a => a.status === "booked" ? h("button", { onclick: guard(async () => {
+        await POST(`appointment/v1/appointments/${a.id}/checkin`); toast("Checked in"); refresh(); }) }, "Check in") : ""]], d.items)));
+};
+
+VIEWS["Approvals"] = async () => {
+  const d = await GET("agents/v1/approvals");
+  const decide = (a, approve) => guard(async () => {
+    let reason;
+    if (!approve) { reason = prompt("Reason for rejecting?"); if (!reason) return; }
+    const ta = document.getElementById("edit-" + a.id);
+    const content = ta && ta.value !== ta.defaultValue ? ta.value : undefined;
+    await POST(`agents/v1/approvals/${a.id}/decision`, { approve, reason, content });
+    toast(approve ? "Approved" : "Rejected"); refresh();
+  });
+  $app.replaceChildren(card("Waiting for your approval",
+    h("p", { class: "muted" }, "AI agents never release information to patients or change records without a human decision. You can edit the text before approving."),
+    ...d.items.map(a => {
+      const text = a.preview?.text || a.preview?.explanation || a.preview?.summary || "";
+      return h("div", { class: "card" },
+        h("div", {}, h("b", {}, a.kind.replaceAll("_", " ")), " · ", a.patient_id || "", " · ", pill("AI-generated by " + a.agent),
+          " ", h("span", { class: "muted" }, "expires " + fmt(a.expires_at))),
+        text ? h("textarea", { id: "edit-" + a.id }, text) : h("pre", {}, JSON.stringify(a.preview, null, 2)),
+        a.preview?.sources ? h("p", { class: "muted" }, "Sources: " + a.preview.sources.map(s => s.source || s.title || s).join("; ")) : null,
+        h("div", { class: "row" }, h("button", { class: "primary", onclick: decide(a, true) }, "Approve"),
+          h("button", { class: "danger", onclick: decide(a, false) }, "Reject")));
+    }),
+    d.items.length ? null : h("p", { class: "muted" }, "Nothing waiting.")));
+};
+
+VIEWS["Critical alerts"] = async () => {
+  const d = await GET("lab/v1/lab/critical-alerts");
+  $app.replaceChildren(card("Critical lab values", table([["Detected", a => fmt(a.detected_at)], ["Patient", a => a.patient_id],
+    ["Test", a => a.test_code], ["Status", a => pill(a.status)],
+    ["", a => a.status !== "acknowledged" ? h("button", { class: "primary", onclick: guard(async () => {
+        await POST(`lab/v1/lab/critical-alerts/${a.id}/ack`); toast("Acknowledged"); refresh(); }) }, "Acknowledge") : ""]],
+    d.items, "No critical alerts.")));
+};
+
+VIEWS["Encounters"] = async () => {
+  const d = await GET("emr/v1/encounters?status=open");
+  $app.replaceChildren(card("Open encounters", table([["ID", e => e.id], ["Patient", e => e.patient_id], ["Department", e => e.department],
+    ["Opened", e => fmt(e.opened_at)], ["Status", e => pill(e.status)],
+    ["", e => S.role === "doctor" ? h("button", { onclick: guard(async () => {
+        if (!confirm("Close encounter " + e.id + "? Charges are sent to billing.")) return;
+        await POST(`emr/v1/encounters/${e.id}/close`); toast("Closed"); refresh(); }) }, "Close") : ""]], d.items, "No open encounters.")));
+};
+
+VIEWS["Discharge"] = async () => {
+  const run = guard(async e => {
+    e.preventDefault();
+    const r = await POST("agents/v1/workflows/discharge", { admission_id: val("dadm"), encounter_id: val("denc"),
+      policy_number: val("dpol") || undefined, documents: val("ddocs").split(",").map(s => s.trim()).filter(Boolean) });
+    document.getElementById("dout").replaceChildren(h("div", { class: "note ok" },
+      `Discharge summary drafted (workflow ${r.workflow_id}). Review and approve it in Approvals to continue the discharge.`));
+  });
+  $app.replaceChildren(card("Start discharge",
+    h("p", { class: "muted" }, "The Clinical Documentation Agent drafts the summary. After your approval the bed is released, the invoice is generated, the claim is pre-checked and the patient is notified."),
+    h("form", { onsubmit: run }, h("div", { class: "row" }, field("Admission ID", { id: "dadm", required: true }),
+      field("Encounter ID", { id: "denc", required: true }), field("Policy number", { id: "dpol" }),
+      field("Documents provided (comma separated)", { id: "ddocs", value: "policy_card, itemised_bill" }),
+      h("button", { class: "primary", type: "submit" }, "Draft summary")), h("div", { id: "dout" }))));
+};
+
+VIEWS["Beds"] = async () => {
+  const [occ, beds, adms] = await Promise.all([GET("bed_ward/v1/occupancy"), GET("bed_ward/v1/beds"),
+                                               GET("bed_ward/v1/admissions?status=admitted")]);
+  const admit = guard(async e => {
+    e.preventDefault();
+    const r = await POST("bed_ward/v1/admissions", { patient_id: val("apid"), ward_id: val("award"), reason: val("areason") || undefined });
+    toast("Admitted to " + r.bed_id); refresh();
+  });
+  $app.replaceChildren(
+    card("Occupancy", h("div", { class: "grid" }, Object.entries(occ.wards).map(([w, o]) =>
+      h("div", { class: "stat" }, h("b", {}, Math.round(o.ratio * 100) + "%"), h("span", {}, `${w}: ${o.occupied}/${o.total}`))))),
+    card("Admit", h("form", { onsubmit: admit }, h("div", { class: "row" }, field("Patient ID", { id: "apid", required: true }),
+      h("label", {}, "Ward", h("select", { id: "award" }, Object.keys(occ.wards).map(w => h("option", { value: w }, w)))),
+      field("Reason", { id: "areason" }), h("button", { class: "primary", type: "submit" }, "Admit")))),
+    card("Current admissions", table([["Admission", a => a.id], ["Patient", a => a.patient_id], ["Bed", a => a.bed_id],
+      ["Since", a => fmt(a.admitted_at)], ["", a => h("button", { onclick: guard(async () => {
+        if (!confirm("Discharge " + a.patient_id + " now? (Use the doctor's Discharge workflow for a full discharge.)")) return;
+        await POST(`bed_ward/v1/admissions/${a.id}/discharge`); toast("Discharged"); refresh(); }) }, "Discharge")]], adms.items)),
+    card("Beds", table([["Bed", b => b.id], ["Ward", b => b.ward_id], ["Status", b => pill(b.status)],
+      ["", b => b.status === "cleaning" ? h("button", { onclick: guard(async () => {
+        await PUT(`bed_ward/v1/beds/${b.id}`, { status: "free" }); refresh(); }) }, "Mark clean") : ""]], beds.items)));
+};
+
+VIEWS["Lab orders"] = async () => {
+  const d = await GET("lab/v1/lab/orders");
+  const pending = d.items.filter(o => !["resulted", "released"].includes(o.status));
+  const enter = o => guard(async e => {
+    e.preventDefault();
+    const results = o.tests.map(t => ({ test_code: t, value: parseFloat(document.getElementById(`r-${o.id}-${t}`).value) }));
+    if (results.some(r => Number.isNaN(r.value))) throw new Error("Enter a number for every test");
+    const r = await POST(`lab/v1/lab/orders/${o.id}/results`, { results });
+    toast(r.critical_alerts?.length ? "Critical value: the doctor has been alerted" : "Results saved"); refresh();
+  });
+  $app.replaceChildren(card("Orders waiting for results",
+    ...pending.map(o => h("form", { class: "card", onsubmit: enter(o) },
+      h("div", {}, h("b", {}, o.id), " · ", o.patient_id, " · ", h("span", { class: "muted" }, fmt(o.ordered_at))),
+      h("div", { class: "row" }, o.tests.map(t => field(t, { id: `r-${o.id}-${t}`, type: "number", step: "any", required: true, style: "width:110px" })),
+        h("button", { class: "primary", type: "submit" }, "Save results")))),
+    pending.length ? null : h("p", { class: "muted" }, "No pending orders.")),
+    card("Recent results", table([["Order", o => o.id], ["Patient", o => o.patient_id], ["Tests", o => o.tests.join(", ")],
+      ["Flags", o => (o.results || []).map(r => pill(r.test_code + " " + r.flag))], ["Status", o => pill(o.status)]],
+      d.items.filter(o => !pending.includes(o)).slice(0, 20))));
+};
+
+VIEWS["Pharmacy queue"] = async () => {
+  const [pend, ver] = await Promise.all([GET("pharmacy/v1/pharmacy/queue?status=pending"), GET("pharmacy/v1/pharmacy/queue?status=verified")]);
+  const d = { items: [...pend.items, ...ver.items] };
+  const act = (q, decision) => guard(async () => {
+    let reason;
+    if (decision !== "approve" || q.safety_warnings?.some(w => w.severity === "high")) {
+      reason = prompt(decision === "approve" ? "High-severity warning. Reason for overriding?" : "Reason?"); if (!reason) return;
+      if (decision === "approve") decision = "override";
+    }
+    await POST(`pharmacy/v1/pharmacy/queue/${q.prescription_id}/verify`, { decision, reason }); toast("Saved"); refresh();
+  });
+  $app.replaceChildren(card("Prescriptions",
+    ...d.items.map(q => h("div", { class: "card" },
+      h("div", {}, h("b", {}, q.prescription_id), " · ", q.patient_id, " · ", pill(q.status),
+        q.safety_checked ? "" : h("span", { class: "muted" }, " safety check running…")),
+      table([["Drug", i => i.drug], ["Dose", i => i.dose_mg + " mg"], ["Per day", i => i.frequency_per_day], ["Days", i => i.days]], q.items || []),
+      ...(q.safety_warnings || []).map(w => h("div", { class: "note " + (w.severity === "high" ? "bad" : "") },
+        `${w.severity?.toUpperCase() || ""} ${w.type}: ${w.message}`, w.source ? h("span", { class: "muted" }, "  [" + w.source + "]") : null)),
+      h("div", { class: "row" },
+        q.status === "pending" ? [
+          h("button", { class: "primary", onclick: act(q, "approve") }, "Approve"),
+          h("button", { class: "danger", onclick: act(q, "reject") }, "Reject")] : null,
+        q.status === "verified" ? h("button", { class: "primary", onclick: guard(async () => {
+          await POST("pharmacy/v1/pharmacy/dispense", { prescription_id: q.prescription_id }); toast("Dispensed"); refresh(); }) }, "Dispense") : null))),
+    d.items.length ? null : h("p", { class: "muted" }, "Queue is empty.")));
+};
+
+VIEWS["Stock"] = async () => {
+  const d = await GET("pharmacy/v1/pharmacy/stock");
+  $app.replaceChildren(card("Stock", table([["Drug", s => s.name], ["On hand", s => s.stock],
+    ["Reorder at", s => s.reorder_level], ["", s => s.low ? pill("low") : pill("ok")],
+    ["", s => h("button", { onclick: guard(async () => {
+      const n = parseInt(prompt("Units to add?", "100"), 10); if (!n) return;
+      await POST(`pharmacy/v1/pharmacy/stock/${s.id}/restock`, { quantity: n }); refresh(); }) }, "Restock")]], d.items)));
+};
+
+VIEWS["Billing"] = async () => {
+  const gen = guard(async e => {
+    e.preventDefault();
+    const r = await POST("billing/v1/invoices", { patient_id: val("bpid"), type: val("btype") });
+    toast("Invoice " + r.id + " generated"); await lookup();
+  });
+  const lookup = guard(async e => {
+    e && e.preventDefault && e.preventDefault();
+    const pid = val("bpid"); if (!pid) return;
+    const [inv, ch] = await Promise.all([GET(`billing/v1/patients/${pid}/invoices`), GET(`billing/v1/charges?patient_id=${encodeURIComponent(pid)}`)]);
+    document.getElementById("bout").replaceChildren(
+      h("h3", {}, "Unbilled and billed charges"),
+      table([["Item", c => c.description], ["Amount", c => "₹ " + c.amount], ["Code", c => c.code], ["Context", c => c.context]], ch.items),
+      h("h3", {}, "Invoices"), invoiceTable(inv.items));
+  });
+  const pre = guard(async e => {
+    e.preventDefault();
+    const r = await POST("agents/v1/chat", { agent: "billing_insurance", skill: "precheck", message: "pre-check claim",
+      data: { invoice_id: val("cinv"), policy_number: val("cpol") || undefined, documents: val("cdocs").split(",").map(s => s.trim()).filter(Boolean) } });
+    const f = r.result?.findings || [];
+    document.getElementById("cout").replaceChildren(h("div", { class: "note " + (r.result?.ready ? "ok" : "") },
+      r.reply || (r.result?.ready ? "Claim looks complete." : "Claim is missing items.")),
+      table([["Finding", x => x.type], ["Item", x => x.item || x.message], ["Source", x => x.source || ""]], f, ""));
+  });
+  $app.replaceChildren(
+    card("Patient account", h("form", { onsubmit: lookup }, h("div", { class: "row" }, field("Patient ID", { id: "bpid", required: true }),
+      h("label", {}, "Invoice type", h("select", { id: "btype" }, h("option", { value: "opd" }, "OPD"), h("option", { value: "ipd" }, "IPD"))),
+      h("button", { type: "submit" }, "Look up"), h("button", { class: "primary", type: "button", onclick: gen }, "Generate invoice"))),
+      h("div", { id: "bout" })),
+    card("Insurance claim pre-check (Billing & Insurance Agent)", h("form", { onsubmit: pre }, h("div", { class: "row" },
+      field("Invoice ID", { id: "cinv", required: true }), field("Policy number", { id: "cpol" }),
+      field("Documents (comma separated)", { id: "cdocs", value: "policy_card, itemised_bill, discharge_summary" }),
+      h("button", { class: "primary", type: "submit" }, "Pre-check"))), h("div", { id: "cout" })));
+};
+
+VIEWS["Operations"] = async () => {
+  const b = await POST("agents/v1/ops/brief");
+  $app.replaceChildren(card("Operations brief",
+    b.surge_warning ? h("div", { class: "note bad" }, "Surge warning: " + (b.warnings || []).join("; ")) : null,
+    ...(b.warnings || []).filter(() => !b.surge_warning).map(w => h("div", { class: "note" }, w)),
+    h("div", { class: "grid" }, (b.figures || []).map(f => h("div", { class: "stat" }, h("b", {}, String(f.value)),
+      h("span", {}, f.label), h("div", { class: "muted", style: "font-size:11px" }, f.source)))),
+    (b.recommendations || []).length ? h("div", {}, h("h3", {}, "Suggested actions (for a human to decide)"),
+      h("ul", {}, b.recommendations.map(r => h("li", {}, typeof r === "string" ? r : r.text)))) : null,
+    h("p", {}, h("button", { onclick: refresh }, "Refresh"))));
+};
+
+VIEWS["Escalations"] = async () => {
+  const d = await GET("agents/v1/escalations");
+  $app.replaceChildren(card("Escalations to staff", table([["When", e => fmt(e.created_at)], ["Reason", e => (e.flags || []).join(", ").replaceAll("_", " ")],
+    ["Patient", e => e.patient_id || ""], ["Assigned to", e => e.role || ""], ["Status", e => pill(e.status)]], d.items, "No escalations.")));
+};
+
+start();
+</script>
+</body>
+</html>

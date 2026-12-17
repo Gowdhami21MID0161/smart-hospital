@@ -1,0 +1,5 @@
+// Forbidden access attempts by role (reference 5)
+AppTraces
+| where Message has 'access.denied' and TimeGenerated > ago(24h)
+| summarize attempts = count() by tostring(Properties.user_role), AppRoleName
+| order by attempts desc

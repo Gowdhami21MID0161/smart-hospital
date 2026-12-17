@@ -1,0 +1,5 @@
+# Extra dependencies for the agent runtime, MCP servers and orchestrator
+# (installed on top of ../requirements.txt).
+langgraph==1.3.4
+openai==3.72.0
+azure-ai-agents==1.1.0

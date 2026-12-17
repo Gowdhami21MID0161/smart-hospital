@@ -1,0 +1,4 @@
+// Own: human approvals requested vs decided per agent (approval backlog)
+let requested = AppTraces | where Message == 'approval.requested' | summarize requested = count() by agent = tostring(Properties.agent);
+let decided = AppMetrics | where Name == 'sh.agent.approvals' | summarize decided = sum(Sum) by agent = tostring(Properties.agent);
+requested | join kind=leftouter decided on agent | extend waiting = requested - coalesce(decided, 0.0)

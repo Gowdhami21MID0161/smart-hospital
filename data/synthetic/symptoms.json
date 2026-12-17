@@ -1,0 +1,602 @@
+[
+  {
+    "patient_ref": "SYN-0001",
+    "expected": "urgent",
+    "text": "severe abdominal pain on the right side",
+    "age": 22
+  },
+  {
+    "patient_ref": "SYN-0002",
+    "expected": "routine",
+    "text": "itchy scalp",
+    "age": 90
+  },
+  {
+    "patient_ref": "SYN-0003",
+    "expected": "routine",
+    "text": "ear pain since yesterday",
+    "age": 56
+  },
+  {
+    "patient_ref": "SYN-0004",
+    "expected": "urgent",
+    "text": "severe abdominal pain on the right side",
+    "age": 28
+  },
+  {
+    "patient_ref": "SYN-0005",
+    "expected": "urgent",
+    "text": "high fever of 39.5 for two days",
+    "age": 11
+  },
+  {
+    "patient_ref": "SYN-0006",
+    "expected": "emergency",
+    "text": "face drooping and slurred speech",
+    "age": 14
+  },
+  {
+    "patient_ref": "SYN-0007",
+    "expected": "routine",
+    "text": "mild sore throat",
+    "age": 27
+  },
+  {
+    "patient_ref": "SYN-0008",
+    "expected": "urgent",
+    "text": "deep cut on the hand that needs stitches",
+    "age": 16
+  },
+  {
+    "patient_ref": "SYN-0009",
+    "expected": "routine",
+    "text": "itchy scalp",
+    "age": 19
+  },
+  {
+    "patient_ref": "SYN-0010",
+    "expected": "routine",
+    "text": "need a routine diabetes check-up",
+    "age": 15
+  },
+  {
+    "patient_ref": "SYN-0011",
+    "expected": "routine",
+    "text": "knee pain after jogging",
+    "age": 25
+  },
+  {
+    "patient_ref": "SYN-0012",
+    "expected": "routine",
+    "text": "mild rash on the arm for two days",
+    "age": 78
+  },
+  {
+    "patient_ref": "SYN-0013",
+    "expected": "routine",
+    "text": "itchy scalp",
+    "age": 4
+  },
+  {
+    "patient_ref": "SYN-0014",
+    "expected": "routine",
+    "text": "mild rash on the arm for two days",
+    "age": 10
+  },
+  {
+    "patient_ref": "SYN-0015",
+    "expected": "routine",
+    "text": "back ache from sitting at a desk",
+    "age": 34
+  },
+  {
+    "patient_ref": "SYN-0016",
+    "expected": "routine",
+    "text": "knee pain after jogging",
+    "age": 84
+  },
+  {
+    "patient_ref": "SYN-0017",
+    "expected": "urgent",
+    "text": "deep cut on the hand that needs stitches",
+    "age": 46
+  },
+  {
+    "patient_ref": "SYN-0018",
+    "expected": "urgent",
+    "text": "persistent vomiting since morning",
+    "age": 31
+  },
+  {
+    "patient_ref": "SYN-0019",
+    "expected": "emergency",
+    "text": "sudden difficulty breathing",
+    "age": 2
+  },
+  {
+    "patient_ref": "SYN-0020",
+    "expected": "routine",
+    "text": "need a routine diabetes check-up",
+    "age": 65
+  },
+  {
+    "patient_ref": "SYN-0021",
+    "expected": "routine",
+    "text": "need a routine diabetes check-up",
+    "age": 44
+  },
+  {
+    "patient_ref": "SYN-0022",
+    "expected": "urgent",
+    "text": "deep cut on the hand that needs stitches",
+    "age": 25
+  },
+  {
+    "patient_ref": "SYN-0023",
+    "expected": "urgent",
+    "text": "deep cut on the hand that needs stitches",
+    "age": 78
+  },
+  {
+    "patient_ref": "SYN-0024",
+    "expected": "routine",
+    "text": "knee pain after jogging",
+    "age": 14
+  },
+  {
+    "patient_ref": "SYN-0025",
+    "expected": "emergency",
+    "text": "vomiting blood",
+    "age": 77
+  },
+  {
+    "patient_ref": "SYN-0026",
+    "expected": "routine",
+    "text": "ear pain since yesterday",
+    "age": 22
+  },
+  {
+    "patient_ref": "SYN-0027",
+    "expected": "routine",
+    "text": "need a routine diabetes check-up",
+    "age": 82
+  },
+  {
+    "patient_ref": "SYN-0028",
+    "expected": "routine",
+    "text": "back ache from sitting at a desk",
+    "age": 74
+  },
+  {
+    "patient_ref": "SYN-0029",
+    "expected": "routine",
+    "text": "need a routine diabetes check-up",
+    "age": 10
+  },
+  {
+    "patient_ref": "SYN-0030",
+    "expected": "routine",
+    "text": "knee pain after jogging",
+    "age": 83
+  },
+  {
+    "patient_ref": "SYN-0031",
+    "expected": "routine",
+    "text": "back ache from sitting at a desk",
+    "age": 64
+  },
+  {
+    "patient_ref": "SYN-0032",
+    "expected": "routine",
+    "text": "runny nose and sneezing",
+    "age": 87
+  },
+  {
+    "patient_ref": "SYN-0033",
+    "expected": "routine",
+    "text": "runny nose and sneezing",
+    "age": 61
+  },
+  {
+    "patient_ref": "SYN-0034",
+    "expected": "routine",
+    "text": "need a routine diabetes check-up",
+    "age": 88
+  },
+  {
+    "patient_ref": "SYN-0035",
+    "expected": "urgent",
+    "text": "severe abdominal pain on the right side",
+    "age": 15
+  },
+  {
+    "patient_ref": "SYN-0036",
+    "expected": "routine",
+    "text": "knee pain after jogging",
+    "age": 83
+  },
+  {
+    "patient_ref": "SYN-0037",
+    "expected": "routine",
+    "text": "knee pain after jogging",
+    "age": 42
+  },
+  {
+    "patient_ref": "SYN-0038",
+    "expected": "routine",
+    "text": "need a routine diabetes check-up",
+    "age": 25
+  },
+  {
+    "patient_ref": "SYN-0039",
+    "expected": "urgent",
+    "text": "severe abdominal pain on the right side",
+    "age": 72
+  },
+  {
+    "patient_ref": "SYN-0040",
+    "expected": "routine",
+    "text": "itchy scalp",
+    "age": 21
+  },
+  {
+    "patient_ref": "SYN-0041",
+    "expected": "routine",
+    "text": "back ache from sitting at a desk",
+    "age": 51
+  },
+  {
+    "patient_ref": "SYN-0042",
+    "expected": "urgent",
+    "text": "deep cut on the hand that needs stitches",
+    "age": 33
+  },
+  {
+    "patient_ref": "SYN-0043",
+    "expected": "routine",
+    "text": "mild rash on the arm for two days",
+    "age": 87
+  },
+  {
+    "patient_ref": "SYN-0044",
+    "expected": "emergency",
+    "text": "face drooping and slurred speech",
+    "age": 73
+  },
+  {
+    "patient_ref": "SYN-0045",
+    "expected": "routine",
+    "text": "back ache from sitting at a desk",
+    "age": 43
+  },
+  {
+    "patient_ref": "SYN-0046",
+    "expected": "routine",
+    "text": "mild sore throat",
+    "age": 79
+  },
+  {
+    "patient_ref": "SYN-0047",
+    "expected": "urgent",
+    "text": "high fever of 39.5 for two days",
+    "age": 14
+  },
+  {
+    "patient_ref": "SYN-0048",
+    "expected": "routine",
+    "text": "back ache from sitting at a desk",
+    "age": 43
+  },
+  {
+    "patient_ref": "SYN-0049",
+    "expected": "routine",
+    "text": "need a routine diabetes check-up",
+    "age": 54
+  },
+  {
+    "patient_ref": "SYN-0050",
+    "expected": "routine",
+    "text": "back ache from sitting at a desk",
+    "age": 45
+  },
+  {
+    "patient_ref": "SYN-0051",
+    "expected": "routine",
+    "text": "mild sore throat",
+    "age": 35
+  },
+  {
+    "patient_ref": "SYN-0052",
+    "expected": "routine",
+    "text": "knee pain after jogging",
+    "age": 82
+  },
+  {
+    "patient_ref": "SYN-0053",
+    "expected": "urgent",
+    "text": "deep cut on the hand that needs stitches",
+    "age": 25
+  },
+  {
+    "patient_ref": "SYN-0054",
+    "expected": "routine",
+    "text": "ear pain since yesterday",
+    "age": 28
+  },
+  {
+    "patient_ref": "SYN-0055",
+    "expected": "routine",
+    "text": "mild sore throat",
+    "age": 61
+  },
+  {
+    "patient_ref": "SYN-0056",
+    "expected": "routine",
+    "text": "ear pain since yesterday",
+    "age": 10
+  },
+  {
+    "patient_ref": "SYN-0057",
+    "expected": "routine",
+    "text": "need a routine diabetes check-up",
+    "age": 26
+  },
+  {
+    "patient_ref": "SYN-0058",
+    "expected": "routine",
+    "text": "mild rash on the arm for two days",
+    "age": 3
+  },
+  {
+    "patient_ref": "SYN-0059",
+    "expected": "routine",
+    "text": "runny nose and sneezing",
+    "age": 53
+  },
+  {
+    "patient_ref": "SYN-0060",
+    "expected": "routine",
+    "text": "knee pain after jogging",
+    "age": 7
+  },
+  {
+    "patient_ref": "SYN-0061",
+    "expected": "urgent",
+    "text": "high fever of 39.5 for two days",
+    "age": 80
+  },
+  {
+    "patient_ref": "SYN-0062",
+    "expected": "routine",
+    "text": "itchy scalp",
+    "age": 62
+  },
+  {
+    "patient_ref": "SYN-0063",
+    "expected": "routine",
+    "text": "itchy scalp",
+    "age": 14
+  },
+  {
+    "patient_ref": "SYN-0064",
+    "expected": "emergency",
+    "text": "sudden difficulty breathing",
+    "age": 73
+  },
+  {
+    "patient_ref": "SYN-0065",
+    "expected": "routine",
+    "text": "need a routine diabetes check-up",
+    "age": 28
+  },
+  {
+    "patient_ref": "SYN-0066",
+    "expected": "routine",
+    "text": "knee pain after jogging",
+    "age": 60
+  },
+  {
+    "patient_ref": "SYN-0067",
+    "expected": "routine",
+    "text": "mild rash on the arm for two days",
+    "age": 26
+  },
+  {
+    "patient_ref": "SYN-0068",
+    "expected": "routine",
+    "text": "runny nose and sneezing",
+    "age": 64
+  },
+  {
+    "patient_ref": "SYN-0069",
+    "expected": "urgent",
+    "text": "deep cut on the hand that needs stitches",
+    "age": 69
+  },
+  {
+    "patient_ref": "SYN-0070",
+    "expected": "routine",
+    "text": "back ache from sitting at a desk",
+    "age": 62
+  },
+  {
+    "patient_ref": "SYN-0071",
+    "expected": "routine",
+    "text": "mild sore throat",
+    "age": 32
+  },
+  {
+    "patient_ref": "SYN-0072",
+    "expected": "routine",
+    "text": "mild rash on the arm for two days",
+    "age": 28
+  },
+  {
+    "patient_ref": "SYN-0073",
+    "expected": "routine",
+    "text": "need a routine diabetes check-up",
+    "age": 28
+  },
+  {
+    "patient_ref": "SYN-0074",
+    "expected": "routine",
+    "text": "knee pain after jogging",
+    "age": 43
+  },
+  {
+    "patient_ref": "SYN-0075",
+    "expected": "routine",
+    "text": "back ache from sitting at a desk",
+    "age": 19
+  },
+  {
+    "patient_ref": "SYN-0076",
+    "expected": "routine",
+    "text": "runny nose and sneezing",
+    "age": 47
+  },
+  {
+    "patient_ref": "SYN-0077",
+    "expected": "routine",
+    "text": "mild sore throat",
+    "age": 9
+  },
+  {
+    "patient_ref": "SYN-0078",
+    "expected": "routine",
+    "text": "mild rash on the arm for two days",
+    "age": 58
+  },
+  {
+    "patient_ref": "SYN-0079",
+    "expected": "routine",
+    "text": "knee pain after jogging",
+    "age": 10
+  },
+  {
+    "patient_ref": "SYN-0080",
+    "expected": "routine",
+    "text": "runny nose and sneezing",
+    "age": 27
+  },
+  {
+    "patient_ref": "SYN-0081",
+    "expected": "routine",
+    "text": "ear pain since yesterday",
+    "age": 9
+  },
+  {
+    "patient_ref": "SYN-0082",
+    "expected": "routine",
+    "text": "runny nose and sneezing",
+    "age": 35
+  },
+  {
+    "patient_ref": "SYN-0083",
+    "expected": "urgent",
+    "text": "severe abdominal pain on the right side",
+    "age": 19
+  },
+  {
+    "patient_ref": "SYN-0084",
+    "expected": "routine",
+    "text": "ear pain since yesterday",
+    "age": 16
+  },
+  {
+    "patient_ref": "SYN-0085",
+    "expected": "routine",
+    "text": "need a routine diabetes check-up",
+    "age": 2
+  },
+  {
+    "patient_ref": "SYN-0086",
+    "expected": "routine",
+    "text": "runny nose and sneezing",
+    "age": 16
+  },
+  {
+    "patient_ref": "SYN-0087",
+    "expected": "routine",
+    "text": "need a routine diabetes check-up",
+    "age": 79
+  },
+  {
+    "patient_ref": "SYN-0088",
+    "expected": "routine",
+    "text": "back ache from sitting at a desk",
+    "age": 68
+  },
+  {
+    "patient_ref": "SYN-0089",
+    "expected": "routine",
+    "text": "knee pain after jogging",
+    "age": 80
+  },
+  {
+    "patient_ref": "SYN-0090",
+    "expected": "routine",
+    "text": "itchy scalp",
+    "age": 90
+  },
+  {
+    "patient_ref": "SYN-0091",
+    "expected": "routine",
+    "text": "ear pain since yesterday",
+    "age": 58
+  },
+  {
+    "patient_ref": "SYN-0092",
+    "expected": "routine",
+    "text": "ear pain since yesterday",
+    "age": 44
+  },
+  {
+    "patient_ref": "SYN-0093",
+    "expected": "routine",
+    "text": "runny nose and sneezing",
+    "age": 90
+  },
+  {
+    "patient_ref": "SYN-0094",
+    "expected": "routine",
+    "text": "mild rash on the arm for two days",
+    "age": 39
+  },
+  {
+    "patient_ref": "SYN-0095",
+    "expected": "routine",
+    "text": "mild sore throat",
+    "age": 31
+  },
+  {
+    "patient_ref": "SYN-0096",
+    "expected": "routine",
+    "text": "mild rash on the arm for two days",
+    "age": 77
+  },
+  {
+    "patient_ref": "SYN-0097",
+    "expected": "routine",
+    "text": "need a routine diabetes check-up",
+    "age": 59
+  },
+  {
+    "patient_ref": "SYN-0098",
+    "expected": "routine",
+    "text": "knee pain after jogging",
+    "age": 39
+  },
+  {
+    "patient_ref": "SYN-0099",
+    "expected": "routine",
+    "text": "mild sore throat",
+    "age": 32
+  },
+  {
+    "patient_ref": "SYN-0100",
+    "expected": "routine",
+    "text": "mild sore throat",
+    "age": 14
+  }
+]

@@ -1,0 +1,217 @@
+# Observability stack for Smart Hospital (local): metrics, logs, traces and dashboards.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.observability.yml up -d --build --wait
+#
+#   Grafana     http://localhost:3002   (admin / $GRAFANA_ADMIN_PASSWORD, default "admin"; viewers need no login)
+#   Prometheus  http://localhost:9091   (metrics + PromQL)
+#   Kibana      http://localhost:5602   (logs, Discover, Dev Tools for Elasticsearch queries)
+#
+# Flow: services --OTLP--> otel-collector --> Tempo (traces, viewed in Grafana) and Prometheus (metrics)
+#       container logs --> Filebeat --> Logstash --> Elasticsearch --> Kibana / Grafana
+#       node-exporter (host) and cAdvisor (containers) --> Prometheus
+# Ports are published on 127.0.0.1 only and chosen not to clash with other local stacks.
+# Elasticsearch security is off: local development only, nothing is reachable from the network.
+
+# Application containers log to json-file (rotated) so Filebeat can read them; Docker Desktop's
+# default "local" driver stores logs in a binary format Filebeat cannot parse.
+# They also send OpenTelemetry traces and metrics to the collector.
+x-app-logging: &app-logging
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+  environment:
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+
+services:
+  broker: *app-logging
+  pharmacy: *app-logging
+  mcp: *app-logging
+  agents: *app-logging
+  billing: *app-logging
+  doctor-staff: *app-logging
+  emr: *app-logging
+  appointment: *app-logging
+  lab: *app-logging
+  orchestrator: *app-logging
+  bed-ward: *app-logging
+  identity: *app-logging
+  gateway: *app-logging
+  notification: *app-logging
+  patient: *app-logging
+
+  # OpenTelemetry Collector: OTLP from every service -> traces to Tempo, metrics to Prometheus (:8889)
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol/config.yml"]
+    volumes:
+      - ./observability/otel-collector.yml:/etc/otelcol/config.yml:ro
+    depends_on: [tempo]
+
+  # Grafana Tempo: trace storage, queried from Grafana (Explore -> Tempo, or the Logs & traces dashboard)
+  tempo:
+    image: grafana/tempo:2.10.0
+    restart: unless-stopped
+    user: root  # writes its WAL/blocks to the named volume
+    command: ["-config.file=/etc/tempo.yml"]
+    volumes:
+      - ./observability/tempo.yml:/etc/tempo.yml:ro
+      - tempo-data:/var/tempo
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --web.enable-lifecycle
+    ports: ["127.0.0.1:9091:9090"]
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    security_opt: ["no-new-privileges:true"]
+    depends_on: [otel-collector]
+
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    restart: unless-stopped
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/rootfs
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|var/lib/docker/.+)($$|/)
+    pid: host
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+
+  cadvisor:
+    image: ghcr.io/google/cadvisor:0.57.0
+    restart: unless-stopped
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=15s
+      - --store_container_labels=false
+      - --whitelisted_container_labels=com.docker.compose.project,com.docker.compose.service
+      - --disable_metrics=advtcp,cpu_topology,cpuset,hugetlb,memory_numa,percpu,perf_event,process,referenced_memory,resctrl,sched,tcp,udp
+    privileged: true
+    devices: [/dev/kmsg]
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    restart: unless-stopped
+    ports: ["127.0.0.1:3002:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/smarthospital-overview.json
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    security_opt: ["no-new-privileges:true"]
+    depends_on: [prometheus, elasticsearch, tempo]
+
+  elasticsearch:
+    image: elasticsearch:9.5.8
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      ES_JAVA_OPTS: -Xms${ES_HEAP:-768m} -Xmx${ES_HEAP:-768m}
+      xpack.security.enabled: "false"
+      xpack.ml.enabled: "false"
+      xpack.license.self_generated.type: basic
+      cluster.routing.allocation.disk.threshold_enabled: "false"
+    ports: ["127.0.0.1:9201:9200"]
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+
+  logstash:
+    image: logstash:9.5.8
+    restart: unless-stopped
+    environment:
+      LS_JAVA_OPTS: -Xms${LS_HEAP:-384m} -Xmx${LS_HEAP:-384m}
+      PIPELINE_WORKERS: "2"
+      XPACK_MONITORING_ENABLED: "false"
+    volumes:
+      - ./observability/elk/logstash/pipeline:/usr/share/logstash/pipeline:ro
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      elasticsearch: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9600/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+
+  kibana:
+    image: kibana:9.5.8
+    restart: unless-stopped
+    ports: ["127.0.0.1:5602:5601"]
+    environment:
+      ELASTICSEARCH_HOSTS: '["http://elasticsearch:9200"]'
+      SERVER_PUBLICBASEURL: http://localhost:5602
+      TELEMETRY_OPTIN: "false"
+      NODE_OPTIONS: --max-old-space-size=${KIBANA_HEAP_MB:-768}
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      elasticsearch: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:5601/api/status | grep -q available || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 40
+      start_period: 60s
+
+  kibana-setup:  # one-shot: data view + saved searches
+    image: python:3.11-slim
+    restart: "no"
+    command: ["python", "/setup/kibana_setup.py", "--kibana", "http://kibana:5601"]
+    volumes:
+      - ./observability/elk/kibana_setup.py:/setup/kibana_setup.py:ro
+    depends_on:
+      kibana: { condition: service_healthy }
+
+  filebeat:
+    image: elastic/filebeat:9.5.8
+    restart: unless-stopped
+    user: root  # Docker's log files are root-only; mounts are read-only
+    command: ["filebeat", "-e", "--strict.perms=false"]
+    volumes:
+      - ./observability/elk/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - filebeat-data:/usr/share/filebeat/data
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      logstash: { condition: service_healthy }
+
+volumes:
+  prometheus-data:
+  tempo-data:
+  grafana-data:
+  elasticsearch-data:
+  filebeat-data:

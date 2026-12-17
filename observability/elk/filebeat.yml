@@ -1,0 +1,27 @@
+# Filebeat: follow the logs of the Smart Hospital application containers only and ship them to Logstash.
+# Our images are named smarthospital-<service> or smarthospital/agents; the broker is matched by its
+# compose service label. Other projects' containers on this Docker host are never read.
+filebeat.autodiscover:
+  providers:
+    - type: docker
+      host: "unix:///var/run/docker.sock"
+      templates:
+        - condition:
+            or:
+              - contains:
+                  docker.container.image: "smarthospital"
+              - equals:
+                  docker.container.labels.com_docker_compose_service: "broker"
+          config:
+            - type: filestream
+              id: "smarthospital-${data.docker.container.id}"
+              paths:
+                - "/var/lib/docker/containers/${data.docker.container.id}/*.log"
+              prospector.scanner.symlinks: true
+              parsers:
+                - container: {}
+
+output.logstash:
+  hosts: ["logstash:5044"]
+
+logging.level: warning

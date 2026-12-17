@@ -1,0 +1,6 @@
+// Own: critical lab value timeline (detected -> sent -> acknowledged) per alert
+AppTraces
+| where AppRoleName == 'lab-service' and Message in ('lab.critical_detected', 'lab.critical_acknowledged', 'lab.critical_alert_late')
+| summarize detected = minif(TimeGenerated, Message == 'lab.critical_detected'), acked = minif(TimeGenerated, Message == 'lab.critical_acknowledged'), late = countif(Message == 'lab.critical_alert_late') by alert_id = tostring(Properties.alert_id)
+| extend to_ack_s = datetime_diff('second', acked, detected)
+| order by detected desc

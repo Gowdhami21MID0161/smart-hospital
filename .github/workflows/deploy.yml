@@ -1,0 +1,43 @@
+name: deploy
+
+# Manual only: deploying creates billable Azure resources.
+on:
+  workflow_dispatch:
+    inputs:
+      resource_group:
+        description: Azure resource group
+        required: true
+        default: rg-smarthospital-dev
+      location:
+        description: Azure region
+        required: true
+        default: centralindia
+
+permissions:
+  id-token: write   # OIDC federated credential, no stored Azure password
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: dev   # add required reviewers on this environment for an approval gate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install httpx==0.29.0
+      - name: Restore deployment secrets
+        # JSON with postgresPassword, serviceClientSecret, patientRefHmacKey, seedPassword
+        run: echo '${{ secrets.DEPLOY_SECRETS_JSON }}' > .azure-secrets.json
+      - name: Deploy
+        shell: pwsh
+        run: ./scripts/deploy_azure.ps1 -ResourceGroup "${{ inputs.resource_group }}" -Location "${{ inputs.location }}" -AlertEmail "${{ secrets.ALERT_EMAIL }}" -ImageTag "${{ github.sha }}"
+      - name: Remove secrets file
+        if: always()
+        run: rm -f .azure-secrets.json

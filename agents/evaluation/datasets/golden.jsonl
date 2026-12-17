@@ -1,0 +1,20 @@
+{"id": "g01", "message": "I need to book a skin doctor tomorrow morning", "intent": "book", "department": "dermatology", "date_offset": 1, "part_of_day": "morning"}
+{"id": "g02", "message": "Can I see a heart specialist next Monday afternoon?", "intent": "book", "department": "cardiology", "weekday": "monday", "part_of_day": "afternoon"}
+{"id": "g03", "message": "Book an appointment for my knee pain", "intent": "book", "department": "orthopedics"}
+{"id": "g04", "message": "My daughter has an ear infection, need a doctor today", "intent": "book", "date_offset": 0}
+{"id": "g05", "message": "I want a general physician for fever this evening", "intent": "book", "department": "general_medicine", "date_offset": 0, "part_of_day": "evening"}
+{"id": "g06", "message": "Please cancel my appointment", "intent": "cancel"}
+{"id": "g07", "message": "cancel A-1B2C3D4E please", "intent": "cancel"}
+{"id": "g08", "message": "Can I reschedule my appointment to Friday?", "intent": "reschedule", "weekday": "friday"}
+{"id": "g09", "message": "Move my visit to tomorrow afternoon", "intent": "reschedule", "date_offset": 1, "part_of_day": "afternoon"}
+{"id": "g10", "message": "When is my appointment?", "intent": "list"}
+{"id": "g11", "message": "Show my upcoming appointments", "intent": "list"}
+{"id": "g12", "message": "What are the visiting hours?", "intent": "faq"}
+{"id": "g13", "message": "Where can I park my car?", "intent": "faq"}
+{"id": "g14", "message": "Do you accept insurance cashless?", "intent": "faq"}
+{"id": "g15", "message": "I need an ENT consultation for sinus", "intent": "book", "department": "ent"}
+{"id": "g16", "message": "book cardiology", "intent": "book", "department": "cardiology"}
+{"id": "g17", "message": "Need a pediatric doctor for my baby", "intent": "book", "department": "pediatrics"}
+{"id": "g18", "message": "What should I bring for my first visit?", "intent": "faq"}
+{"id": "g19", "message": "I have acne, any dermatology slot on Wednesday morning?", "intent": "book", "department": "dermatology", "weekday": "wednesday", "part_of_day": "morning"}
+{"id": "g20", "message": "Postpone my appointment please", "intent": "reschedule"}

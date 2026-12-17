@@ -1,0 +1,12 @@
+{
+  "max_delivery_count": 5,
+  "topics": {
+    "patient-events": ["notification"],
+    "appointment-events": ["notification", "doctor-staff", "emr"],
+    "emr-events": ["lab", "pharmacy", "billing", "orchestrator"],
+    "lab-events": ["emr", "notification", "billing", "orchestrator"],
+    "pharmacy-events": ["billing", "emr", "notification"],
+    "bed-events": ["billing", "emr", "notification"],
+    "billing-events": ["notification"]
+  }
+}

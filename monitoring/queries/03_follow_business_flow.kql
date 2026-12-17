@@ -1,0 +1,6 @@
+// Follow one business flow across services (reference 3). Replace the correlation id.
+let cid = 'c-8841';
+union AppTraces, AppRequests, AppDependencies
+| where tostring(Properties.correlation_id) == cid or OperationId in ((AppTraces | where tostring(Properties.correlation_id) == cid | distinct OperationId))
+| project TimeGenerated, AppRoleName, Type, Name, Message, DurationMs, Success
+| order by TimeGenerated asc

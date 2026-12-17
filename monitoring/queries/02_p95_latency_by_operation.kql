@@ -1,0 +1,5 @@
+// p95 latency by operation (reference 2)
+AppRequests
+| where TimeGenerated > ago(6h)
+| summarize p95_ms = percentile(DurationMs, 95), calls = count() by AppRoleName, Name
+| top 15 by p95_ms desc
