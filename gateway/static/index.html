@@ -5,58 +5,93 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CityCare Smart Hospital</title>
 <style>
-  :root { --bg:#f5f7fa; --card:#fff; --ink:#1d2733; --muted:#5f6b7a; --line:#dde3ea; --brand:#0b6e7f;
-          --brand-ink:#fff; --warn:#a35a00; --warn-bg:#fff4e0; --bad:#b3261e; --bad-bg:#fde8e7; --ok:#1d7a3a; --ok-bg:#e6f4ea; }
+  :root { --bg:#f3f6fb; --card:#fff; --ink:#0f1b2d; --muted:#5b6b80; --line:#e3e9f1; --brand:#0e7490; --brand2:#1e40af;
+          --brand-ink:#fff; --soft:#ecfeff; --warn:#9a5b00; --warn-bg:#fff6e5; --bad:#b42318; --bad-bg:#fdecea;
+          --ok:#067647; --ok-bg:#e7f6ee; --shadow:0 1px 2px rgba(16,24,40,.05), 0 4px 16px rgba(16,24,40,.06); --r:14px; }
   * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
-  header { background:var(--brand); color:var(--brand-ink); padding:12px 24px; display:flex; align-items:center; gap:16px; }
-  header h1 { font-size:18px; margin:0; font-weight:600; }
-  header .who { margin-left:auto; font-size:14px; opacity:.9; }
-  header button { background:transparent; color:inherit; border:1px solid rgba(255,255,255,.5); }
-  nav { display:flex; gap:4px; padding:8px 24px 0; border-bottom:1px solid var(--line); background:var(--card); flex-wrap:wrap; }
-  nav button { border:none; border-bottom:3px solid transparent; border-radius:0; background:none; padding:10px 14px; color:var(--muted); }
-  nav button.active { color:var(--brand); border-bottom-color:var(--brand); font-weight:600; }
-  main { max-width:1100px; margin:0 auto; padding:20px 24px 60px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
-  .card h2 { font-size:16px; margin:0 0 12px; }
-  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:end; }
-  label { display:flex; flex-direction:column; font-size:13px; color:var(--muted); gap:4px; }
-  input, select, textarea { font:inherit; padding:7px 9px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  body { margin:0; font:15px/1.5 "Segoe UI", Inter, system-ui, -apple-system, Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  header { position:sticky; top:0; z-index:10; background:linear-gradient(100deg, var(--brand2), var(--brand)); color:#fff;
+           padding:14px 32px; display:flex; align-items:center; gap:14px; box-shadow:0 2px 12px rgba(14,116,144,.25); }
+  header .logo { width:36px; height:36px; border-radius:10px; background:rgba(255,255,255,.16); display:grid; place-items:center;
+                 font-weight:800; font-size:22px; }
+  header h1 { font-size:19px; margin:0; font-weight:700; letter-spacing:.2px; } header h1 small { display:block; font-size:12px; font-weight:400; opacity:.8; }
+  header .who { margin-left:auto; font-size:14px; background:rgba(255,255,255,.14); padding:6px 12px; border-radius:999px; }
+  header .who:empty { display:none; }
+  header button { background:#fff; color:var(--brand2); border:none; font-weight:600; }
+  header button:hover { background:#e0f2fe; }
+  nav { display:flex; gap:6px; padding:12px 32px; background:var(--card); border-bottom:1px solid var(--line); flex-wrap:wrap;
+        position:sticky; top:64px; z-index:9; }
+  nav[hidden], button[hidden] { display:none !important; }
+  nav button { border:none; background:none; padding:8px 16px; border-radius:999px; color:var(--muted); font-weight:600; }
+  nav button:hover { background:var(--bg); color:var(--ink); }
+  nav button.active { background:var(--soft); color:var(--brand); box-shadow:inset 0 0 0 1px #a5f3fc; }
+  main { max-width:1180px; margin:0 auto; padding:28px 32px 70px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:22px 24px; margin-bottom:20px; box-shadow:var(--shadow); }
+  .card .card { box-shadow:none; background:#fbfdff; }
+  .card h2 { font-size:18px; margin:0 0 14px; font-weight:700; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:end; }
+  .row > label { flex:1 1 180px; }
+  label { display:flex; flex-direction:column; font-size:13px; color:var(--muted); gap:6px; font-weight:600; }
+  input, select, textarea { font:inherit; padding:10px 12px; border:1px solid #cfd8e3; border-radius:10px; background:#fff; color:var(--ink);
+                            transition:border-color .15s, box-shadow .15s; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--brand); box-shadow:0 0 0 4px rgba(14,116,144,.14); }
   textarea { width:100%; min-height:90px; }
-  button { font:inherit; padding:7px 14px; border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
-  button.primary { background:var(--brand); border-color:var(--brand); color:var(--brand-ink); }
-  button.danger { color:var(--bad); border-color:var(--bad); }
+  button { font:inherit; padding:9px 16px; border-radius:10px; border:1px solid #cfd8e3; background:#fff; color:var(--ink); cursor:pointer;
+           font-weight:600; transition:transform .05s, background .15s, box-shadow .15s; }
+  button:hover { background:#f6f8fb; } button:active { transform:translateY(1px); }
+  button.primary { background:linear-gradient(100deg, var(--brand2), var(--brand)); border:none; color:#fff; box-shadow:0 4px 12px rgba(14,116,144,.3); }
+  button.primary:hover { filter:brightness(1.08); }
+  button.danger { color:var(--bad); border-color:#f5c2bd; } button.danger:hover { background:var(--bad-bg); }
   button:disabled { opacity:.5; cursor:default; }
-  table { width:100%; border-collapse:collapse; font-size:14px; }
-  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { color:var(--muted); font-weight:600; font-size:13px; }
-  .pill { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; background:#eef1f5; color:var(--muted); }
+  table { width:100%; border-collapse:separate; border-spacing:0; font-size:14px; }
+  th, td { text-align:left; padding:11px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:.4px; background:#f8fafc; }
+  tr:hover td { background:#fafcff; }
+  .pill { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:600; background:#eef2f7; color:var(--muted); }
   .pill.bad { background:var(--bad-bg); color:var(--bad); } .pill.ok { background:var(--ok-bg); color:var(--ok); }
   .pill.warn { background:var(--warn-bg); color:var(--warn); }
-  .muted { color:var(--muted); font-size:13px; }
-  .note { padding:10px 12px; border-radius:8px; background:var(--warn-bg); color:var(--warn); margin:8px 0; font-size:14px; }
+  .muted { color:var(--muted); font-size:13.5px; }
+  .note { padding:12px 14px; border-radius:10px; background:var(--warn-bg); color:var(--warn); margin:10px 0; font-size:14px; }
   .note.bad { background:var(--bad-bg); color:var(--bad); } .note.ok { background:var(--ok-bg); color:var(--ok); }
-  #login { max-width:380px; margin:70px auto; }
-  #login .switch { font-size:14px; margin-top:14px; } #login .switch a { color:var(--brand); cursor:pointer; font-weight:600; }
-  .chatwrap { display:flex; gap:14px; } .convs { width:220px; flex:none; border-right:1px solid var(--line); padding-right:12px; }
-  .convs button { display:block; width:100%; text-align:left; margin:4px 0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .convs button.active { border-color:var(--brand); font-weight:600; } .chatmain { flex:1; min-width:0; }
-  .chat { height:380px; overflow:auto; border:1px solid var(--line); border-radius:8px; padding:12px; background:#fbfcfd; margin-bottom:10px; }
-  .msg { margin:8px 0; max-width:80%; width:fit-content; padding:8px 12px; border-radius:10px; white-space:pre-wrap; }
-  .msg.me { background:var(--brand); color:var(--brand-ink); margin-left:auto; }
-  .msg.bot { background:#fff; border:1px solid var(--line); }
-  .msg .meta { display:block; font-size:11px; opacity:.75; margin-top:4px; }
-  pre { white-space:pre-wrap; background:#f7f9fb; border:1px solid var(--line); border-radius:6px; padding:10px; font-size:13px; margin:6px 0; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; }
-  .stat { border:1px solid var(--line); border-radius:8px; padding:10px; }
-  .stat b { display:block; font-size:20px; } .stat span { font-size:12px; color:var(--muted); }
-  #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#1d2733; color:#fff; padding:10px 16px;
-           border-radius:8px; display:none; max-width:90%; }
+  /* sign-in / register: split screen */
+  .auth { display:grid; grid-template-columns:1.1fr 1fr; min-height:560px; border-radius:22px; overflow:hidden; box-shadow:0 20px 50px rgba(16,24,40,.14);
+          background:#fff; margin-top:10px; }
+  .hero { background:radial-gradient(circle at 20% 20%, rgba(255,255,255,.18), transparent 40%), linear-gradient(140deg, var(--brand2), var(--brand) 60%, #0891b2);
+          color:#fff; padding:48px 44px; display:flex; flex-direction:column; justify-content:center; }
+  .hero h2 { font-size:32px; line-height:1.2; margin:0 0 12px; } .hero p { opacity:.9; margin:0 0 24px; font-size:16px; }
+  .hero ul { list-style:none; padding:0; margin:0; display:grid; gap:12px; }
+  .hero li { display:flex; gap:10px; align-items:center; background:rgba(255,255,255,.12); padding:10px 14px; border-radius:12px; font-weight:600; }
+  .hero li b { width:26px; height:26px; border-radius:8px; background:#fff; color:var(--brand); display:grid; place-items:center; font-size:14px; }
+  #login { border:none; box-shadow:none; margin:0; padding:48px 44px; display:flex; flex-direction:column; justify-content:center; border-radius:0; }
+  #login h2 { font-size:26px; margin-bottom:6px; } #login form { margin-top:14px; }
+  #login .row > label { flex:1 1 100%; }
+  #login form .row + .row { margin-top:12px; }
+  #login button.primary { width:100%; padding:12px; font-size:16px; margin-top:8px; }
+  #login .switch { font-size:14px; margin-top:16px; text-align:center; color:var(--muted); }
+  #login .switch a { color:var(--brand); cursor:pointer; font-weight:700; }
+  #login.wide .row > label { flex:1 1 160px; }
+  @media (max-width:860px) { .auth { grid-template-columns:1fr; } .hero { padding:32px; } }
+  /* chat */
+  .chatwrap { display:flex; gap:18px; } .convs { width:240px; flex:none; border-right:1px solid var(--line); padding-right:16px; }
+  .convs button { display:block; width:100%; text-align:left; margin:6px 0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border-color:transparent; }
+  .convs button.active { background:var(--soft); color:var(--brand); border-color:#a5f3fc; } .chatmain { flex:1; min-width:0; }
+  .chat { height:420px; overflow:auto; border:1px solid var(--line); border-radius:14px; padding:16px; background:linear-gradient(#fbfdff, #f5f9fc); margin-bottom:12px; }
+  .msg { margin:10px 0; max-width:78%; width:fit-content; padding:10px 14px; border-radius:16px; white-space:pre-wrap; box-shadow:0 1px 2px rgba(16,24,40,.06); }
+  .msg.me { background:linear-gradient(100deg, var(--brand2), var(--brand)); color:#fff; margin-left:auto; border-bottom-right-radius:4px; }
+  .msg.bot { background:#fff; border:1px solid var(--line); border-bottom-left-radius:4px; }
+  .msg .meta { display:block; font-size:11px; opacity:.7; margin-top:6px; }
+  pre { white-space:pre-wrap; background:#f7f9fb; border:1px solid var(--line); border-radius:10px; padding:12px; font-size:13px; margin:8px 0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:14px; }
+  .stat { border:1px solid var(--line); border-radius:12px; padding:14px; background:linear-gradient(#fff, #f8fbfe); }
+  .stat b { display:block; font-size:24px; color:var(--brand2); } .stat span { font-size:12px; color:var(--muted); font-weight:600; }
+  #toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#0f1b2d; color:#fff; padding:12px 18px;
+           border-radius:12px; display:none; max-width:90%; box-shadow:0 10px 30px rgba(0,0,0,.25); font-weight:600; z-index:50; }
 </style>
 </head>
 <body>
 <header>
-  <h1>CityCare Smart Hospital</h1>
+  <span class="logo">+</span>
+  <h1>CityCare Smart Hospital<small>Patient &amp; clinical care platform</small></h1>
   <span class="who" id="who"></span>
   <button id="logout" hidden>Sign out</button>
 </header>
@@ -110,6 +145,14 @@ function table(cols, rows, empty = "Nothing here yet.") {
   return h("table", {}, h("tr", {}, cols.map(c => h("th", {}, c[0]))),
     rows.map(r => h("tr", {}, cols.map(c => h("td", {}, c[1](r))))));
 }
+function readable(v, depth = 0) {  // approval previews as plain sentences instead of raw JSON
+  const label = k => k.replace(/_/g, " ").replace(/^./, c => c.toUpperCase());
+  if (v == null) return "-";
+  if (Array.isArray(v)) return v.map(x => (typeof x === "object" ? readable(x, depth + 1) : String(x))).join(depth ? ", " : "\n• ");
+  if (typeof v === "object") return Object.entries(v).filter(([k]) => k !== "sources")
+    .map(([k, x]) => "  ".repeat(depth) + label(k) + ": " + (typeof x === "object" && x ? "\n" + readable(x, depth + 1) : String(x))).join("\n");
+  return String(v);
+}
 function card(title, ...kids) { return h("section", { class: "card" }, h("h2", {}, title), ...kids); }
 function field(label, attrs) { return h("label", {}, label, h(attrs.tag || "input", attrs)); }
 function val(id) { const el = document.getElementById(id); return el ? el.value.trim() : ""; }
@@ -125,10 +168,19 @@ function signedIn(d) {
   sessionStorage.setItem("sh_session", JSON.stringify(S));
   start();
 }
+function authPage(form) {
+  $app.replaceChildren(h("div", { class: "auth" },
+    h("div", { class: "hero" },
+      h("h2", {}, "Care that comes to you."),
+      h("p", {}, "Book appointments, see your lab results and bills, and talk to our assistant - all in one place."),
+      h("ul", {}, ...[["1", "Book or reschedule in seconds"], ["2", "Lab results reviewed by your doctor"],
+                      ["3", "Secure: your data stays private"]].map(([n, s]) => h("li", {}, h("b", {}, n), s)))),
+    form));
+}
 function renderLogin() {
   authShell();
-  $app.replaceChildren(h("section", { class: "card", id: "login" },
-    h("h2", {}, "Sign in"),
+  authPage(h("section", { class: "card", id: "login" },
+    h("h2", {}, "Welcome back"), h("p", { class: "muted" }, "Sign in to your CityCare account."),
     h("form", { onsubmit: guard(async e => {
         e.preventDefault();
         signedIn(await POST("identity/v1/auth/login", { username: val("u"), password: document.getElementById("p").value }));
@@ -140,8 +192,8 @@ function renderLogin() {
 }
 function renderRegister() {
   authShell();
-  $app.replaceChildren(h("section", { class: "card", id: "login" },
-    h("h2", {}, "Create a patient account"),
+  authPage(h("section", { class: "card wide", id: "login" },
+    h("h2", {}, "Create your account"), h("p", { class: "muted" }, "Register as a new patient. It takes a minute."),
     h("form", { onsubmit: guard(async e => {
         e.preventDefault();
         const pw = document.getElementById("rp").value;
@@ -236,9 +288,22 @@ VIEWS["Assistant"] = async () => {
     c.session_id = r.session_id;
     const meta = [r.agent && ("agent: " + r.agent), r.status !== "completed" && r.status, r.result?.ai_generated && "AI-generated",
                   r.approval_id && ("awaiting approval " + r.approval_id)].filter(Boolean).join(" · ");
+    const res = r.result || {};
+    const pretty = s => String(s).replace(/_/g, " ").replace(/^./, ch => ch.toUpperCase());
     let text2 = r.reply || "";
-    if (r.result?.sources?.length) text2 += "\n\nSources: " + r.result.sources.map(s => s.title || s.source || s).join("; ");
-    c.log.push({ who: "bot", text: text2 || JSON.stringify(r.result, null, 2), meta }); saveConvs(convs); draw();
+    if (res.urgency) {  // triage: readable summary instead of the raw "STANDARD - general_medicine"
+      text2 = "Triage suggestion\n" +
+        `Urgency: ${pretty(res.urgency.toLowerCase())}${res.urgency_level ? ` (level ${res.urgency_level})` : ""}\n` +
+        `Suggested department: ${pretty(res.department || "-")}\n` +
+        `Red flags: ${res.red_flags?.length ? res.red_flags.join(", ") : "none"}` +
+        (res.reasons?.length ? "\nWhy: " + res.reasons.join("; ") : "") +
+        (res.escalate ? "\nEscalate to a nurse or doctor now." : "") +
+        (res.disclaimer ? "\n\n" + res.disclaimer : "");
+    }
+    const src = (res.sources || []).map(s => pretty(String(s.title || s.source || s).replace(/^kb\//, "")
+      .replace(/\.md/, "").replace("#", " - ")));
+    const meta2 = [meta, src.length && ("Based on: " + [...new Set(src)].join("; "))].filter(Boolean).join(" · ");
+    c.log.push({ who: "bot", text: text2 || JSON.stringify(r.result, null, 2), meta: meta2 }); saveConvs(convs); draw();
   });
   $app.replaceChildren(card("Assistant",
     h("p", { class: "muted" }, S.role === "patient"
@@ -351,7 +416,7 @@ VIEWS["Approvals"] = async () => {
       return h("div", { class: "card" },
         h("div", {}, h("b", {}, a.kind.replaceAll("_", " ")), " · ", a.patient_id || "", " · ", pill("AI-generated by " + a.agent),
           " ", h("span", { class: "muted" }, "expires " + fmt(a.expires_at))),
-        text ? h("textarea", { id: "edit-" + a.id }, text) : h("pre", {}, JSON.stringify(a.preview, null, 2)),
+        text ? h("textarea", { id: "edit-" + a.id }, text) : h("div", { class: "note ok", style: "white-space:pre-wrap" }, readable(a.preview)),
         a.preview?.sources ? h("p", { class: "muted" }, "Sources: " + a.preview.sources.map(s => s.source || s.title || s).join("; ")) : null,
         h("div", { class: "row" }, h("button", { class: "primary", onclick: decide(a, true) }, "Approve"),
           h("button", { class: "danger", onclick: decide(a, false) }, "Reject")));

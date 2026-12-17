@@ -1,0 +1,51 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 996 >>
+stream
+BT
+/F1 9 Tf
+40 800 Td
+12 TL
+(CityCare Multi-Specialty Hospital \(fictional\) - Itemised Invoice) Tj T*
+(Invoice: INV-D0E27DE3    Patient: P-69E88C66    Type: OPD) Tj T*
+(Date: 2026-12-17T12:52:53) Tj T*
+() Tj T*
+(Code        Description                                Qty      Unit      Amount) Tj T*
+(LAB-HB      Lab test HB                                  1    150.00      150.00) Tj T*
+(LAB-WBC     Lab test WBC                                 1    150.00      150.00) Tj T*
+(LAB-CRP     Lab test CRP                                 1    400.00      400.00) Tj T*
+(LAB-K       Lab test K                                   1    200.00      200.00) Tj T*
+(DRUG-PARACETAParacetamol 500mg                            9      2.00       18.00) Tj T*
+(CONS-OPD    Consultation                                 1    500.00      500.00) Tj T*
+() Tj T*
+(Total \(INR\)                                                              1418.00) Tj T*
+() Tj T*
+(Synthetic data - training exercise only.) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001288 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1356
+%%EOF

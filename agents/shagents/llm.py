@@ -26,7 +26,7 @@ class LLMUnavailable(Exception):
 class LLM:
     def __init__(self) -> None:
         self.endpoint = os.environ.get("AOAI_ENDPOINT")
-        self.deployment = os.environ.get("CHAT_DEPLOYMENT", "gpt-4o-mini")
+        self.deployment = os.environ.get("AOAI_DEPLOYMENT") or os.environ.get("CHAT_DEPLOYMENT", "gpt-4o-mini")
         self.client = None
         self.used: dict[tuple[str, str], int] = {}
         self.lock = threading.Lock()
